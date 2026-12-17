@@ -1,0 +1,66 @@
+{
+ "m001-hi-total_error-photo.jpg": [
+  "hold",
+  null
+ ],
+ "m033-gu-price_drift-hard.jpg": [
+  "hold",
+  null
+ ],
+ "m044-gu-clean-stamp.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m058-bn-clean-photo.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m092-en-c-clean-hard.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m123-ta-clean-stamp.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m130-mr-clean-photo.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m137-te-price_drift-hard.jpg": [
+  "hold",
+  null
+ ],
+ "m219-ta-over_receipt-stamp.jpg": [
+  "hold",
+  null
+ ],
+ "m270-mr-price_drift-photo.jpg": [
+  "hold",
+  null
+ ],
+ "m278-kn-clean-hard.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m343-en-std-wrong_tax_type-stamp.jpg": [
+  "hold",
+  null
+ ],
+ "m419-bn-over_receipt-photo.jpg": [
+  "hold",
+  null
+ ],
+ "m448-kn-total_error-hard.jpg": [
+  "hold",
+  null
+ ],
+ "m468-te-clean-stamp.jpg": [
+  "auto_approve",
+  null
+ ],
+ "m493-hi-clean-photo.jpg": [
+  "auto_approve",
+  null
+ ]
+}

@@ -31,8 +31,8 @@ RULE_LABELS = {
 
 # Used only by the offline stand-in for Sarvam 105B (see README, "Honest notes"): every
 # label the synthetic layouts use. Live mode never reads this file.
-OFFLINE_LEXICON = dict(RULE_LABELS, **json.load(open(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "offline_lexicon.json"), encoding="utf-8")))
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "offline_lexicon.json"), encoding="utf-8") as _f:
+    OFFLINE_LEXICON = dict(RULE_LABELS, **json.load(_f))
 
 GSTIN_ANY = re.compile(r"\b[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b")
 ITEM_RE = re.compile(r"^\s*(SKU-[A-Z0-9]+)\s*\|\s*([^|]+?)\s*\|\s*([\d.,]+)\s*\|\s*([\d.,]+)\s*$")
@@ -236,10 +236,11 @@ class Extractor:
     """extract() returns (invoice, tier, confidence, info). info says which LLM
     attempts ran (effort levels) and what the validators found."""
 
-    def __init__(self, sarvam, buyer_gstin, min_conf=0.99):
+    def __init__(self, sarvam, buyer_gstin, min_conf=0.99, always_llm=False):
         self.sarvam = sarvam
         self.buyer_gstin = buyer_gstin
         self.min_conf = min_conf
+        self.always_llm = always_llm  # ablation baseline: skip the free tiers
         self.templates = {}  # supplier GSTIN -> label map
 
     def supplier_hint(self, text):
@@ -252,10 +253,10 @@ class Extractor:
         info = {"llm_attempts": []}
         inv = parse_with_labels(text, RULE_LABELS)
         c = confidence(inv)
-        if c >= self.min_conf:
+        if c >= self.min_conf and not self.always_llm:
             return inv, "rules", c, info
         hint = self.supplier_hint(text)
-        if hint in self.templates:
+        if hint in self.templates and not self.always_llm:
             inv = parse_with_labels(text, self.templates[hint])
             c = confidence(inv)
             if c >= self.min_conf and not unknown_tax_lines(text, self.templates[hint]):

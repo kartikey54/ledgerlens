@@ -1,0 +1,67 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>LedgerLens approval inbox (demo)</title>
+<style>
+:root{--ink:#14202b;--mute:#5d6873;--line:#e4e0d6;--bg:#f7f5f0;--teal:#0f6b5c;--red:#a1281c;--amber:#7f5700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,"Kohinoor Devanagari","Tamil Sangam MN",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:22px 32px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header a{color:var(--teal)}header small{color:var(--mute)}
+.wrap{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - 70px)}
+nav{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 70px);background:#fbfaf7}
+.f{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.f button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.f button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.it{padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer}.it:hover{background:#fff}.it.sel{background:#fff;box-shadow:inset 3px 0 0 var(--teal)}
+.it b{display:block;font-size:14px}.it span{color:var(--mute);font-size:12.5px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:600;font-size:11.5px;margin-right:6px}
+.hold,.reject{background:#fbe6e4;color:var(--red)}.needs_approval,.human_review{background:#fbf0d9;color:var(--amber)}.done{background:#e3f3e9;color:#0a6a33}
+main{padding:26px 34px;overflow:auto;max-height:calc(100vh - 70px)}
+main h2{margin:0 0 4px;font-size:22px}.meta{color:var(--mute);font-size:13px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--teal)}
+.issues li{margin:3px 0}.note{white-space:pre-wrap}
+.act{display:flex;gap:10px;margin:18px 0 6px;align-items:center;flex-wrap:wrap}
+.act input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;min-width:220px}
+.act button{border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:14px}
+.ap{background:var(--teal);color:#fff}.rj{background:#fff;color:var(--red);border:1px solid #e7c3bf!important}
+pre{background:#14202b;color:#d6e2ea;border-radius:8px;padding:12px;font-size:12px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:13.5px}.kv div:nth-child(odd){color:var(--mute)}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav{max-height:40vh}}
+</style>
+<header><h1>Approval inbox</h1><small>Demo built from the live 500-invoice run (synthetic data). Decisions you make here run in your browser only: each one is hashed onto a copy of the audit chain so you can see the row it would write. Nothing is sent anywhere.</small><a href="index.html">Back to overview</a></header>
+<div class=wrap><nav><div class=f id=filters></div><div id=list></div></nav><main id=detail></main></div>
+<script>
+const DATA = __DATA__;
+const LABEL={needs_approval:"Needs approval",hold:"Held",human_review:"Human review",reject:"Rejected"};
+let filter="all", sel=0, head=DATA.head, decided={};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr=x=>x==null?"":"₹"+Number(x).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function rows(){return DATA.rows.filter(r=>filter==="all"||r.action===filter)}
+function drawFilters(){const counts={};DATA.rows.forEach(r=>counts[r.action]=(counts[r.action]||0)+1);
+ document.getElementById("filters").innerHTML=[["all","All "+DATA.rows.length]].concat(Object.keys(LABEL).filter(k=>counts[k]).map(k=>[k,LABEL[k]+" "+counts[k]]))
+ .map(([k,t])=>`<button class="${k===filter?"on":""}" onclick="filter='${k}';sel=0;draw()">${t}</button>`).join("")}
+function drawList(){document.getElementById("list").innerHTML=rows().map((r,i)=>`<div class="it ${i===sel?"sel":""}" onclick="sel=${i};draw()">
+ <b>${esc(r.invoice_no||r.file)} <span>${esc(r.supplier||"")}</span></b>
+ <span class="pill ${decided[r.file]?"done":r.action}">${decided[r.file]?esc(decided[r.file]):LABEL[r.action]}</span><span>${inr(r.total)} · ${esc(r.lang)} · AI ${inr(r.ai_inr).replace(".00","")}</span></div>`).join("")}
+function drawDetail(){const r=rows()[sel];if(!r){document.getElementById("detail").innerHTML="<p>No invoices.</p>";return}
+ const f=r.finding||{};
+ document.getElementById("detail").innerHTML=`<h2>${esc(r.invoice_no)} · ${esc(r.supplier||"")}</h2>
+ <div class=meta>${esc(r.file)} · read by ${esc(r.tier)} · ${inr(r.total)} · AI cost for this invoice ₹${r.ai_inr.toFixed(3)}${r.msme_pay_by?` · MSME supplier, pay by ${esc(r.msme_pay_by)} (s.43B(h))`:""}</div>
+ <div class=card><h3>Why it is here</h3><b>${esc(r.reason)}</b><ul class=issues>${(r.issues||[]).map(i=>`<li>${esc(i)}</li>`).join("")||"<li>clean, above the auto-approve limit</li>"}</ul></div>
+ ${f.summary?`<div class=card><h3>Sarvam 105B investigator (${(f.tools_used||[]).length} tool calls, ₹${(f.inr||0).toFixed(3)})</h3><p>${esc(f.summary)}</p>
+ <div class=kv><div>Cause</div><div>${esc(f.cause)}</div><div>Suggested</div><div>${esc(f.suggested_action)}</div>
+ ${f.verified?`<div>Re-checked by rules</div><div>${esc(f.verified)}</div>`:""}${f.extraction_error?`<div>Self-check</div><div>${esc(f.corrected_recheck)}</div>`:""}
+ <div>Tools</div><div>${esc((f.tools_used||[]).join(", "))}</div></div></div>`:""}
+ ${r.vendor_note?`<div class=card><h3>Draft note to supplier (${esc(r.lang)}), not sent</h3><div class=note>${esc(r.vendor_note)}</div></div>`:""}
+ <div class=act><input id=who placeholder="Your name and role" value="finance controller"><button class=ap onclick="decide('approve')">Approve</button><button class="rj" onclick="decide('reject')">Reject</button></div>
+ <div id=row></div>`}
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function canon(o){return "{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+": "+JSON.stringify(o[k])).join(", ")+"}"}
+async function decide(d){const r=rows()[sel];const by=document.getElementById("who").value.trim();if(!by){alert("Say who decided");return}
+ if(decided[r.file]){alert("Already decided: "+decided[r.file]);return}
+ const row={event:"human_decision",invoice_no:r.invoice_no,supplier_gstin:r.supplier_gstin,decision:d,from_state:r.action,by:by,note:"",prev:head,ts:Math.round(Date.now())/1000};
+ const line=canon(row);head=await sha(line);decided[r.file]=d==="approve"?"Approved":"Rejected";
+ document.getElementById("row").innerHTML=`<div class=card><h3>Audit row written (in your browser)</h3><pre>${esc(line)}</pre><div class=meta>New chain head ${head.slice(0,16)}… In the real tool this is <code>python3 -m ledgerlens approve</code>, and the head is then anchored with an HMAC signature.</div></div>`;
+ drawList()}
+function draw(){drawFilters();drawList();drawDetail()}
+draw();
+</script></html>

@@ -1,0 +1,45 @@
+[
+ {
+  "file": "m315-ta-wrong_tax_type.txt",
+  "key": "SKU-GFE25",
+  "differences": {
+   "rate": {
+    "extracted": 107.421,
+    "reread": 1074.21
+   }
+  },
+  "accepted_live": true,
+  "accepted_by_guard": true,
+  "why": "corrected lines add up to the taxable value"
+ },
+ {
+  "file": "m374-ta-price_drift.txt",
+  "key": "SKU-PFG27",
+  "differences": {
+   "qty": {
+    "extracted": 60.0,
+    "reread": 1.0
+   },
+   "rate": {
+    "extracted": 2417.47,
+    "reread": 60.0
+   }
+  },
+  "accepted_live": true,
+  "accepted_by_guard": false,
+  "why": null
+ },
+ {
+  "file": "m397-hi-rebill.txt",
+  "key": "SKU-AIH17",
+  "differences": {
+   "qty": {
+    "extracted": 149.0,
+    "reread": 1.0
+   }
+  },
+  "accepted_live": true,
+  "accepted_by_guard": false,
+  "why": null
+ }
+]

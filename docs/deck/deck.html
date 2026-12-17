@@ -35,15 +35,18 @@ ul { margin: 0; padding-left: 24px } li { margin: 6px 0 }
 .bars div { flex:1; background:#0f6b5c; border-radius:4px 4px 0 0; position:relative }
 .bars div span { position:absolute; top:-26px; left:0; right:0; text-align:center; font-size:16px; color:#14202b }
 .ax { display:flex; gap:12px; font-size:13px; color:#5a6672 } .ax span { flex:1; text-align:center }
+.cv { display:grid; grid-template-columns: 1fr 360px; gap: 50px; align-items:center; height: 100% }
+.cv img { width: 360px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.35); transform: rotate(1.5deg) }
+.hl { color:#0f6b5c; font-weight:700 }
 </style></head><body>
 
-<section class="s cover">
+<section class="s cover"><div class="cv"><div>
   <div class="k">FORGE 2027 · Track 5 · Cost-aware Back-office AI Agents</div>
-  <h1 style="margin-top:110px;font-size:96px">LedgerLens</h1>
-  <p style="font-size:32px;max-width:980px;margin-top:18px">An accounts-payable agent that reads every invoice, in any Indian language, checks it, explains the exceptions and writes to the supplier. It spends on AI only when it must, and shows what each invoice cost.</p>
-  <p class="muted" style="margin-top:50px">Kartikey Sharma · solo · Sarvam 105B, Document AI and Translate · live-tested on a 500-invoice month, 16 Dec 2026</p>
-</section>
-
+  <h1 style="margin-top:28px;font-size:62px">LedgerLens: invoice checks that get cheaper every month</h1>
+  <p style="font-size:28px;margin-top:20px;color:#f0b54a;font-weight:700">A Tamil phone photo: held, explained, answered in Tamil. 17 s, ₹0.94.</p>
+  <p style="font-size:21px;max-width:760px">An accounts-payable agent on Sarvam AI. Reads invoices in 8 languages, runs the GST and billing controls on every one, and spends on AI only where the free steps cannot do the job.</p>
+  <p class="muted" style="margin-top:22px;font-size:17px">Live demo: kartikey54.github.io/ledgerlens · Video: github.com/kartikey54/ledgerlens/releases (83 s)<br>Kartikey Sharma · solo · all data synthetic · live-tested 16 and 17 Dec 2026</p>
+</div><img src="../../data/invoices/15-kaveri-tamil-photo.jpg"></div></section>
 <section class="s">
 <div class="k">One invoice</div>
 <h2>A Tamil phone photo, held for overbilling, explained and answered in Tamil. 17 seconds, ₹0.94.</h2>
@@ -60,135 +63,141 @@ ul { margin: 0; padding-left: 24px } li { margin: 6px 0 }
 </table>
 <p class="note" style="margin-top:18px"><b>Approver sees:</b> "Invoice KST-0962 bills SKU-CUM1 at 455.00 for 100 units, whereas purchase order PO-4423 records an agreed rate of 420.00 for the same 100 units."<br><b>Supplier gets:</b> அன்புள்ள Kaveri Spice Traders, கொள்முதல் ஆணை PO-4423க்கு எதிராக உள்ள விலைப்பட்டியல் KST-0962 நிறுத்தி வைக்கப்பட்டுள்ளது ...</p>
 </div></div>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>2</span></div>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>2</span></div>
 </section>
 
 <section class="s">
 <div class="k">Problem and user</div>
-<h2>AP teams spend their days checking invoices that are mostly fine.</h2>
+<h2>The money at risk in Indian accounts payable is bigger than the staff time.</h2>
 <div class="grid g2">
 <div>
-<p><b>User:</b> the AP team and finance controller of a mid-sized Indian company (manufacturing, FMCG, distribution), and CA firms and BPOs that run AP for many clients.</p>
-<p><b>Today:</b> key in each invoice, match it to the PO and the goods receipt, check the GSTIN and CGST+SGST vs IGST, chase the supplier. Invoices arrive as PDFs, scans and phone photos, in Hindi, Tamil, Marathi and more.</p>
-<p><b>Cost of mistakes:</b> paying for goods never received, duplicate payments, and wrong GST that puts input tax credit at risk.</p>
+<p><b>User:</b> the AP team and finance controller of a ₹100 to 1,000 crore Indian company; CA firms and BPOs that run AP for many clients. Invoices arrive as PDFs, scans and phone photos, in Hindi, Tamil, Marathi and more.</p>
+<p><b>Staff time:</b> APQC's median is 11,667 invoices a year per AP employee, about 11 minutes each; the lower quartile is about 18 minutes (CFO.com, Dec 2026). We use 12.</p>
+<p class="muted" style="font-size:17px">And finance leaders need to know the AI bill per invoice before they buy.</p>
 </div>
-<div class="grid" style="align-content:start">
-<div class="card"><b>5,000</b><span>invoices a month at a typical mid-sized company (Track 5 brief)</span></div>
-<div class="card"><b>~1,000 hours</b><span>of staff time a month at 12 minutes per invoice (our assumption, editable)</span></div>
-<div class="card"><b>Unknown AI bill</b><span>LLM-on-every-invoice tools make the running cost hard to predict</span></div>
-</div>
-</div>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>3</span></div>
+<div class="grid" style="align-content:start;gap:14px">
+<div class="card"><b>Re-billing</b><span>The same PO and goods receipt billed again under a new invoice number: the classic AP leak.</span></div>
+<div class="card"><b>Lost input tax credit</b><span>GST on an invoice the supplier never reported (not in the buyer's GSTR-2B) cannot be claimed.</span></div>
+<div class="card"><b>MSME 45 days</b><span>Income-tax Act s.43B(h): pay a micro or small supplier after 45 days and the expense is not deductible that year.</span></div>
+</div></div>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>3</span></div>
 </section>
-
 <section class="s">
 <div class="k">Solution</div>
 <h2>Do the checking automatically. Keep people for the judgement.</h2>
 <div class="flow">
 <div class="box ai"><h4>1. Read</h4>Document AI for scans. Then rules, a learned supplier template, or Sarvam 105B.</div><div class="arr">→</div>
-<div class="box"><h4>2. Check</h4>Three-way match, GSTIN check digit, tax type by state, totals, duplicates.</div><div class="arr">→</div>
-<div class="box"><h4>3. Decide</h4>Auto-approve, person approves above ₹2 lakh, hold, review, reject.</div><div class="arr">→</div>
-<div class="box ai"><h4>4. Investigate</h4>Sarvam 105B with 6 read-only tools explains each exception from the records.</div><div class="arr">→</div>
-<div class="box ai"><h4>5. Write back</h4>Supplier note in their language via Sarvam Translate, IDs masked.</div><div class="arr">→</div>
-<div class="box"><h4>6. Prove</h4>Hash-chained, anchored audit log; rupee cost on every step.</div>
+<div class="box"><h4>2. Check</h4>3-way match, already-billed qty, GSTR-2B, GSTIN, tax type, totals, duplicates, MSME date.</div><div class="arr">→</div>
+<div class="box"><h4>3. Decide</h4>Auto-approve; person above ₹2 lakh; hold; review; reject.</div><div class="arr">→</div>
+<div class="box ai"><h4>4. Investigate</h4>105B with 8 read-only tools. Re-reads its own source before blaming a supplier.</div><div class="arr">→</div>
+<div class="box ai"><h4>5. Write back</h4>Supplier note in their language; IDs masked. Approve by voice (Saaras).</div><div class="arr">→</div>
+<div class="box"><h4>6. Prove</h4>Hash chain, HMAC-signed anchors; rupee cost on every step.</div>
 </div>
 <div class="grid g3" style="margin-top:34px">
-<div class="card"><b>Learns</b><span>One LLM read per new supplier layout, then that supplier is read free.</span></div>
-<div class="card"><b>Advises, never pays</b><span>The investigator recommends. Any PO it suggests is re-checked by the rules. A person approves.</span></div>
-<div class="card"><b>Budgeted</b><span>Each invoice has a rupee ceiling. Paid steps run only if they fit; fallbacks are logged.</span></div>
+<div class="card"><b>Learns</b><span>One LLM read per new supplier layout; after that the supplier is read free.</span></div>
+<div class="card"><b>Checks itself</b><span>A re-read overrides our reading only when the arithmetic backs it. Then the rules re-check.</span></div>
+<div class="card"><b>Advises, never pays</b><span>The investigator recommends. Rules or a person decide. Each invoice has a rupee budget.</span></div>
 </div>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>4</span></div>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>4</span></div>
 </section>
-
+<section class="s">
+<div class="k">Why this, not OCR plus an LLM on every invoice?</div>
+<h2>It gets cheaper as suppliers repeat, and the money controls are rules, not prompts.</h2>
+<table>
+<tr><th></th><th>OCR tool</th><th>LLM on everything</th><th>LedgerLens</th></tr>
+<tr><td>Cost per invoice</td><td>per page or seat</td><td>every invoice pays for a model call</td><td class="hl">₹0 for a known clean invoice; capped; measured</td></tr>
+<tr><td>Gets cheaper over time</td><td>no</td><td>no</td><td class="hl">LLM reads 44% → 0% of invoices in a month</td></tr>
+<tr><td>Re-billing, GSTR-2B, MSME 45 days</td><td>rarely</td><td>only if prompted, unchecked</td><td class="hl">deterministic, on every invoice</td></tr>
+<tr><td>Checks its own reading</td><td>no</td><td>no</td><td class="hl">re-read tool plus arithmetic check</td></tr>
+<tr><td>Writes to suppliers in their language</td><td>no</td><td>IDs can get mangled</td><td class="hl">Sarvam Translate, IDs masked, cached</td></tr>
+<tr><td>Can it pay?</td><td>n/a</td><td>depends on its tools</td><td class="hl">no: recommends only</td></tr>
+<tr><td>Audit</td><td>logs</td><td>chat history</td><td class="hl">hash chain, signed anchors</td></tr>
+</table>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>5</span></div>
+</section>
 <section class="s">
 <div class="k">Use of Sarvam AI</div>
-<h2>Four Sarvam capabilities live today, each measured.</h2>
+<h2>Six Sarvam capabilities live, each measured.</h2>
 <table>
 <tr><th>Capability</th><th>Where it is used</th><th>Measured (live)</th></tr>
-<tr><td>Sarvam 105B, structured output</td><td>New layouts and Indian-language invoices; reasoning off first, on only when validators fail</td><td>₹0.006 to ₹0.008, 1.5 s</td></tr>
-<tr><td>Sarvam 105B, tool calling</td><td>Investigates held invoices with PO, receipt, GSTIN and tax tools</td><td>≈ ₹0.08, 9 s per exception</td></tr>
-<tr><td>Document AI (Parse)</td><td>Scanned PDFs and phone photos in English, Hindi, Tamil</td><td>₹0.50 a page, ≈ 5 s</td></tr>
-<tr><td>Sarvam Translate</td><td>Supplier notes in 7 Indian languages; masked IDs; repeat notes cached</td><td>≈ ₹0.37 a new note, ₹0 cached</td></tr>
-<tr><td>Prompt caching</td><td>Session affinity, fixed system prompts</td><td>73% of prompt tokens cached</td></tr>
-<tr><td>Bulbul, Saaras</td><td>Voice notes to suppliers; approve by voice in Hindi</td><td>Prototype phase</td></tr>
+<tr><td>Sarvam 105B, structured output</td><td>New layouts, Indian-language invoices; reasoning off first, on only when validators fail</td><td>≈ ₹0.01, 1.8 s</td></tr>
+<tr><td>Sarvam 105B, tool calling</td><td>Investigator with 8 tools, including the self-check re-read and GSTR-2B lookup</td><td>≈ ₹0.09, 11 s per exception</td></tr>
+<tr><td>Document AI (Parse)</td><td>Phone photos, hard scans and stamped pages in all 8 languages</td><td>₹0.50 a page, 5.2 s</td></tr>
+<tr><td>Sarvam Translate</td><td>Supplier notes, IDs masked, repeat notes cached</td><td>≈ ₹0.40 a new note, ₹0 cached</td></tr>
+<tr><td>Saaras</td><td>Approve by voice in Hindi; rules read the intent</td><td>₹0.03, 2.1 s</td></tr>
+<tr><td>Bulbul</td><td>Made the approval clip; voice notes to suppliers next</td><td>₹0.12 for 41 characters</td></tr>
+<tr><td>Prompt caching</td><td>Session affinity, fixed system prompts</td><td>76% of prompt tokens cached</td></tr>
 </table>
-<p class="muted" style="margin-top:18px;font-size:17px">Why Sarvam: Indian-language invoices and supplier talk are the job; rupee pricing is low enough to meter per invoice; finance data stays with an Indian provider (DPDP).</p>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>5</span></div>
+<p class="muted" style="margin-top:14px;font-size:16px">Sarvam 105B is the only chat model on the API today (sarvam-m and sarvam-30b are deprecated), so routing is between free tiers and 105B, and reasoning off or on.</p>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>6</span></div>
 </section>
-
 <section class="s">
 <div class="k">Evidence · 500-invoice month, live Sarvam API</div>
-<h2>497 of 500 decisions right. ₹0.035 of AI per invoice. LLM reads fall from 42% to 2%.</h2>
+<h2>496 of 500 decisions right, every miss sent to a person. ₹0.051 of AI per invoice.</h2>
 <div class="grid g2" style="gap:40px">
 <div>
-<div class="bars"><div style="height:84%"><span>42%</span></div><div style="height:36%"><span>18%</span></div><div style="height:16%"><span>8%</span></div><div style="height:20%"><span>10%</span></div><div style="height:12%"><span>6%</span></div><div style="height:4%"><span>2%</span></div><div style="height:12%"><span>6%</span></div><div style="height:4%"><span>2%</span></div><div style="height:12%"><span>6%</span></div><div style="height:4%"><span>2%</span></div></div>
+<div class="bars"><div style="height:88%"><span>44%</span></div><div style="height:40%"><span>20%</span></div><div style="height:12%"><span>6%</span></div><div style="height:20%"><span>10%</span></div><div style="height:12%"><span>6%</span></div><div style="height:8%"><span>4%</span></div><div style="height:8%"><span>4%</span></div><div style="height:4%"><span>2%</span></div><div style="height:4%"><span>2%</span></div><div style="height:2%"><span>0%</span></div></div>
 <div class="ax"><span>50</span><span>100</span><span>150</span><span>200</span><span>250</span><span>300</span><span>350</span><span>400</span><span>450</span><span>500</span></div>
-<p class="muted" style="font-size:15px">Share of invoices needing a Sarvam 105B read, per 50 invoices in arrival order. 38 suppliers, English and 7 Indian languages.</p>
+<p class="muted" style="font-size:15px">Share of invoices needing a Sarvam 105B read, per 50 invoices. 38 suppliers, 8 languages.</p>
 </div>
 <div class="grid" style="grid-template-columns:1fr 1fr;align-content:start;gap:14px">
-<div class="card"><b>83 / 83</b><span>held exceptions caught; 10 / 10 reviews; 40 / 40 approvals</span></div>
-<div class="card"><b>3,499 / 3,500</b><span>extracted fields correct</span></div>
-<div class="card"><b>₹17.67</b><span>total AI: translate ₹9.32, investigator ₹7.93, reads ₹0.43</span></div>
-<div class="card"><b>1.9 s</b><span>p95 LLM read; rules and templates under 5 ms</span></div>
-</div>
-</div>
-<p style="font-size:16px;margin-top:14px">The 3 misses led to fixes (exact re-sends always rejected, tax-arithmetic validator, retry-and-merge). Live re-run of the first 80 invoices: 80 of 80.</p>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>6</span></div>
+<div class="card"><b>10 / 10</b><span>re-billed POs held (₹20.1 lakh); 10 split-billed POs passed</span></div>
+<div class="card"><b>10 / 10</b><span>invoices missing from GSTR-2B held (₹1.59 lakh of tax credit)</span></div>
+<div class="card"><b>3,499 / 3,500</b><span>fields correct; 40 / 40 approvals, 15 / 15 duplicates</span></div>
+<div class="card"><b>₹25.72</b><span>all AI: translate ₹15.08, investigator ₹9.88, reads ₹0.47</span></div>
+</div></div>
+<p style="font-size:16px;margin-top:12px">3 of the 4 misses came from the investigator's re-read. A re-read now needs the arithmetic to back it; replaying the recorded re-reads through that check turns all 3 into correct holds.</p>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>7</span></div>
 </section>
-
 <section class="s">
-<div class="k">Resource efficiency</div>
-<h2>About ₹0.26 of AI per invoice at a production mix, 4% of our price.</h2>
-<div class="grid g4">
-<div class="card"><b>₹0</b><span>clean invoice from a known supplier (rules or template)</span></div>
-<div class="card"><b>≈ ₹0.007</b><span>Sarvam 105B read of a new layout; ~90% of the prompt cached</span></div>
-<div class="card"><b>₹0.50</b><span>a scanned page through Document AI, only when there is no text</span></div>
-<div class="card"><b>≈ ₹0.45</b><span>an exception: investigator plus a translated supplier note</span></div>
+<div class="k">Beyond our own generator · cost-aware, measured</div>
+<h2>Held-out layouts and phone photos: nothing wrongly approved. Tiers read 13× cheaper.</h2>
+<div class="grid g2" style="gap:34px">
+<div class="grid" style="align-content:start;gap:14px">
+<div class="card"><b>24 / 24</b><span>held-out invoices written by a different model: HSN tables, two-page, bilingual labels, e-way bill and IRN lines. 168 / 168 fields.</span></div>
+<div class="card"><b>16 / 16</b><span>phone photos, hard scans, stamped pages, 2 per language. 111 / 112 fields; Document AI ₹0.50 a page, 5.2 s.</span></div>
 </div>
-<table style="margin-top:28px">
-<tr><th>Lever</th><th>Effect</th></tr>
-<tr><td>Template learning</td><td>LLM reads fell to 2 to 6% of invoices after the first 150</td></tr>
-<tr><td>Masked, cached translation</td><td>18 of 43 supplier notes cost ₹0</td></tr>
-<tr><td>Per-invoice budget (₹1.50)</td><td>Paid steps run only if they fit; fallbacks logged</td></tr>
-<tr><td>Reasoning only on failure</td><td>2 of 51 reads needed the reasoning retry</td></tr>
+<table>
+<tr><th>Reading setup</th><th>₹ / invoice</th><th>avg</th></tr>
+<tr><td>105B on every invoice</td><td>0.0118</td><td>1.8 s</td></tr>
+<tr><td>Document AI + 105B on every invoice</td><td>0.5118</td><td>6.8 s</td></tr>
+<tr><td class="hl">LedgerLens tiers (measured)</td><td class="hl">0.0009</td><td class="hl">0.18 s</td></tr>
 </table>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>7</span></div>
+</div>
+<p class="muted" style="margin-top:16px;font-size:16px">Reading is cheap either way; the real money is exceptions, so investigation and translation run only on the 23% of invoices that need them. Baseline rows estimated from 84 live 105B reads.</p>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>8</span></div>
 </section>
-
 <section class="s">
 <div class="k">Business case</div>
-<h2>₹6 per invoice. The customer saves about ₹1.54 lakh a month at 5,000 invoices.</h2>
+<h2>₹6 per invoice. The customer saves about ₹1.54 lakh a month at 5,000 invoices, before the controls.</h2>
 <div class="grid g2">
 <table>
 <tr><th>At 5,000 invoices a month</th><th>₹ per month</th></tr>
 <tr><td>Manual today (12 min, ₹40k/month AP executive)</td><td>2,27,273</td></tr>
 <tr><td>With LedgerLens: human time on exceptions</td><td>41,667</td></tr>
-<tr><td>With LedgerLens: AI (projected from measured rates)</td><td>≈ 1,300</td></tr>
+<tr><td>With LedgerLens: AI (≈ ₹0.26 per invoice with 30% scans)</td><td>≈ 1,300</td></tr>
 <tr><td>Our fee at ₹6 per invoice</td><td>30,000</td></tr>
 <tr><td><b>Customer saves</b></td><td><b>≈ 1,54,300</b> · 817 hours freed</td></tr>
 </table>
 <div>
-<p><b>Buyer:</b> CFO or finance controller at ₹100 to 1,000 crore companies; CA firms and finance BPOs.</p>
-<p><b>Pricing:</b> ₹6 per invoice with a monthly minimum; volume tiers for BPOs.</p>
-<p><b>Unit economics:</b> AI is about 4% of the price. The customer still saves even if every invoice became an exception.</p>
-<p class="muted" style="font-size:16px">Assumptions: 20% exceptions (10 min each; the month run had 19%), 10% approvals (2 min). All editable in one file.</p>
-</div>
-</div>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>8</span></div>
+<p><b>Buyer:</b> CFO or finance controller; CA firms and finance BPOs.</p>
+<p><b>Pricing:</b> ₹6 per invoice with a monthly minimum; volume tiers for BPOs. AI is about 4% of the price.</p>
+<p><b>Plus the controls:</b> in the synthetic month they held ₹20 lakh of re-billing and ₹1.59 lakh of input tax credit at risk.</p>
+<p class="muted" style="font-size:16px">Assumptions in one file; the saving stays positive even if every invoice became an exception.</p>
+</div></div>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>9</span></div>
 </section>
-
 <section class="s">
 <div class="k">Build plan · prototype phase 5 to 14 Feb 2027</div>
-<h2>The core works today. The prototype phase adds the inbox, voice and harder scans.</h2>
+<h2>The core works today. Next: e-invoices first, GSTR-2B from the portal, a working inbox.</h2>
 <table>
 <tr><th>When</th><th>Deliverable</th></tr>
-<tr><td>Done (Dec 2026)</td><td>Tiers and template learning, Document AI, investigator with tools, masked cached translation in 7 languages, budgets, anchored audit chain, guarded approvals, 500-invoice live benchmark, 33 tests</td></tr>
-<tr><td>5 to 8 Feb</td><td>Approval inbox web page with findings and audit trail; hosted demo</td></tr>
-<tr><td>9 to 10 Feb</td><td>Bulbul voice notes to suppliers; approve by voice in Hindi with Saaras</td></tr>
-<tr><td>11 to 12 Feb</td><td>Harder scans (multi-page, handwritten totals); Tally / Zoho Books export</td></tr>
-<tr><td>13 to 14 Feb</td><td>Technical document, business brief, demo video, submission</td></tr>
+<tr><td>Done (Dec 2026)</td><td>Tiers and template learning; Document AI; investigator with self-check; billed-qty ledger, GSTR-2B, MSME dates; masked cached translation; approve by voice; signed audit chain; month, held-out and scan benchmarks; demo site; 46 tests</td></tr>
+<tr><td>5 to 8 Feb</td><td>E-invoices: verify the signed QR and IRN and read fields from it at ₹0; GSTR-2B from the GST portal through a GSP</td></tr>
+<tr><td>9 to 11 Feb</td><td>Approval inbox as a working web app with voice approvals; Bulbul voice notes to suppliers; MSME payment calendar</td></tr>
+<tr><td>12 to 14 Feb</td><td>Harder scans (multi-page, handwritten totals); Tally / Zoho Books export; tech document, business brief, video</td></tr>
 </table>
 <p class="muted" style="margin-top:20px;font-size:17px">Built by Kartikey Sharma: 8+ years in infrastructure and platform leadership; led technology at a US$10M+ revenue company; cut US$70K a month of cloud cost. Code: github.com/kartikey54/ledgerlens · all data synthetic</p>
-<div class="foot"><span>LedgerLens · FORGE 2027</span><span>9</span></div>
+<div class="foot"><span>LedgerLens · FORGE 2027 · kartikey54.github.io/ledgerlens</span><span>10</span></div>
 </section>
 </body></html>

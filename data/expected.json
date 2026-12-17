@@ -58,5 +58,21 @@
  "15-kaveri-tamil-photo.jpg": [
   "hold",
   "template"
+ ],
+ "16-deccan-rebill.txt": [
+  "hold",
+  "template"
+ ],
+ "17-ganesh-part-1.txt": [
+  "auto_approve",
+  "rules"
+ ],
+ "18-ganesh-part-2.txt": [
+  "auto_approve",
+  "rules"
+ ],
+ "19-agarwal-hindi-not-filed.txt": [
+  "hold",
+  "template"
  ]
 }

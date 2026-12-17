@@ -1,0 +1,121 @@
+[
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1187",
+  "taxable_value": 15650.0,
+  "tax": 2817.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1203",
+  "taxable_value": 10560.0,
+  "tax": 1900.8,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0931",
+  "taxable_value": 54000.0,
+  "tax": 2700.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0948",
+  "taxable_value": 52500.0,
+  "tax": 2625.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7781",
+  "taxable_value": 36000.0,
+  "tax": 6480.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7802",
+  "taxable_value": 20800.0,
+  "tax": 3744.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2211",
+  "taxable_value": 208000.0,
+  "tax": 37440.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2230",
+  "taxable_value": 96000.0,
+  "tax": 17280.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "24AAGFN8844K1Z0",
+  "invoice_no": "NL-118",
+  "taxable_value": 9500.0,
+  "tax": 1140.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1219",
+  "taxable_value": 9600.0,
+  "tax": 1728.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0957",
+  "taxable_value": 33000.0,
+  "tax": 1650.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1236",
+  "taxable_value": 25700.0,
+  "tax": 4626.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2244",
+  "taxable_value": 85000.0,
+  "tax": 15300.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0962",
+  "taxable_value": 45500.0,
+  "tax": 2275.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7815",
+  "taxable_value": 36000.0,
+  "tax": 6480.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1241",
+  "taxable_value": 12300.0,
+  "tax": 2214.0,
+  "period": "2026-11"
+ },
+ {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1252",
+  "taxable_value": 12300.0,
+  "tax": 2214.0,
+  "period": "2026-11"
+ }
+]

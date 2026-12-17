@@ -1,0 +1,19 @@
+जीएसटी कर बीजक / GST Tax Invoice
+
+आपूर्तिकर्ता का नाम / Supplier Name: Held-out Supplier 04
+आपूर्तिकर्ता जीएसटीआईएन / Supplier GSTIN: 09PLPFG1841F1ZA
+खरीदार का नाम / Buyer Name: Example Foods Pvt Ltd
+खरीदार जीएसटीआईएन / Buyer GSTIN: 27AABCE1234F1Z5
+
+बीजक संख्या / Invoice No: HO/HI/403
+बीजक तिथि / Invoice Date: 2026-12-04
+क्रय आदेश संख्या / PO No: PO-90004
+
+वस्तु कोड / Item Code | विवरण / Description | मात्रा / Qty | दर / Rate | राशि / Amount
+HX04-1 | BOPP tape 48mm | 75 | 1367.05 | 102528.75
+HX04-2 | Basmati rice 25kg | 20 | 153.67 | 3073.40
+
+कर योग्य मूल्य / Taxable Value: 105602.15
+जीएसटी दर / GST Rate: 12%
+एकीकृत जीएसटी / IGST: 12672.26
+बीजक कुल / Invoice Total: 118274.41

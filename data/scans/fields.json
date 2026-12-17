@@ -1,0 +1,146 @@
+{
+ "m001-hi-total_error-photo.jpg": {
+  "supplier_gstin": "07OBTCQ3089H1ZC",
+  "invoice_no": "TI18/101",
+  "po_no": "PO-51000",
+  "taxable_value": 130520.31,
+  "tax": 15662.44,
+  "total": 147082.75,
+  "n_items": 3
+ },
+ "m033-gu-price_drift-hard.jpg": {
+  "supplier_gstin": "24VXGFJ7266W1ZG",
+  "invoice_no": "TI36/101",
+  "po_no": "PO-51032",
+  "taxable_value": 130366.89,
+  "tax": 23466.04,
+  "total": 153832.93,
+  "n_items": 1
+ },
+ "m044-gu-clean-stamp.jpg": {
+  "supplier_gstin": "24VXGFJ7266W1ZG",
+  "invoice_no": "TI36/102",
+  "po_no": "PO-51043",
+  "taxable_value": 119621.3,
+  "tax": 21531.83,
+  "total": 141153.13,
+  "n_items": 2
+ },
+ "m058-bn-clean-photo.jpg": {
+  "supplier_gstin": "19JBHFH5542C1Z7",
+  "invoice_no": "S35/102",
+  "po_no": "PO-51057",
+  "taxable_value": 130396.71,
+  "tax": 15647.61,
+  "total": 146044.32,
+  "n_items": 2
+ },
+ "m092-en-c-clean-hard.jpg": {
+  "supplier_gstin": "36LFYFO2447W1ZA",
+  "invoice_no": "BL16/104",
+  "po_no": "PO-51091",
+  "taxable_value": 141375.78,
+  "tax": 7068.79,
+  "total": 148444.57,
+  "n_items": 1
+ },
+ "m123-ta-clean-stamp.jpg": {
+  "supplier_gstin": "33SNQCZ3565I1ZI",
+  "invoice_no": "INV25/103",
+  "po_no": "PO-51122",
+  "taxable_value": 124655.22,
+  "tax": 22437.94,
+  "total": 147093.16,
+  "n_items": 3
+ },
+ "m130-mr-clean-photo.jpg": {
+  "supplier_gstin": "27HAUCF2924M1ZS",
+  "invoice_no": "BL24/106",
+  "po_no": "PO-51129",
+  "taxable_value": 55111.75,
+  "tax": 9920.12,
+  "total": 65031.86,
+  "n_items": 2
+ },
+ "m137-te-price_drift-hard.jpg": {
+  "supplier_gstin": "36AWACE8500N1ZA",
+  "invoice_no": "GST31/103",
+  "po_no": "PO-51136",
+  "taxable_value": 131771.12,
+  "tax": 23718.8,
+  "total": 155489.92,
+  "n_items": 2
+ },
+ "m219-ta-over_receipt-stamp.jpg": {
+  "supplier_gstin": "33PYVFV7912B1Z8",
+  "invoice_no": "TI26/105",
+  "po_no": "PO-51218",
+  "taxable_value": 102960.9,
+  "tax": 18532.96,
+  "total": 121493.86,
+  "n_items": 2
+ },
+ "m270-mr-price_drift-photo.jpg": {
+  "supplier_gstin": "27LWLFF2279H1ZL",
+  "invoice_no": "S23/102",
+  "po_no": "PO-51269",
+  "taxable_value": 130047.21,
+  "tax": 23408.5,
+  "total": 153455.71,
+  "n_items": 1
+ },
+ "m278-kn-clean-hard.jpg": {
+  "supplier_gstin": "29ADCFM3807T1ZG",
+  "invoice_no": "INV33/106",
+  "po_no": "PO-51277",
+  "taxable_value": 125934.78,
+  "tax": 22668.26,
+  "total": 148603.04,
+  "n_items": 2
+ },
+ "m343-en-std-wrong_tax_type-stamp.jpg": {
+  "supplier_gstin": "27EHECG3704C1ZL",
+  "invoice_no": "S0/123",
+  "po_no": "PO-51342",
+  "taxable_value": 126375.0,
+  "tax": 22747.5,
+  "total": 149122.5,
+  "n_items": 1
+ },
+ "m419-bn-over_receipt-photo.jpg": {
+  "supplier_gstin": "19JBHFH5542C1Z7",
+  "invoice_no": "S35/110",
+  "po_no": "PO-51418",
+  "taxable_value": 131451.68,
+  "tax": 15774.2,
+  "total": 147225.88,
+  "n_items": 3
+ },
+ "m448-kn-total_error-hard.jpg": {
+  "supplier_gstin": "29RSZCP5412C1ZM",
+  "invoice_no": "TI32/108",
+  "po_no": "PO-51447",
+  "taxable_value": 150120.4,
+  "tax": 27021.67,
+  "total": 176892.07,
+  "n_items": 2
+ },
+ "m468-te-clean-stamp.jpg": {
+  "supplier_gstin": "36AWACE8500N1ZA",
+  "invoice_no": "GST31/111",
+  "po_no": "PO-51467",
+  "taxable_value": 126577.4,
+  "tax": 22783.93,
+  "total": 149361.33,
+  "n_items": 2
+ },
+ "m493-hi-clean-photo.jpg": {
+  "supplier_gstin": "07OBTCQ3089H1ZC",
+  "invoice_no": "TI18/117",
+  "po_no": "PO-51492",
+  "taxable_value": 133011.11,
+  "tax": 15961.33,
+  "total": 148972.44,
+  "n_items": 1
+ }
+}

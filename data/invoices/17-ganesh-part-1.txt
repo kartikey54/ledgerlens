@@ -1,0 +1,13 @@
+TAX INVOICE
+Supplier: Shree Ganesh Packaging Pvt Ltd
+Supplier GSTIN: 27AAKCS4821M1ZW
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: SGP/26-27/1241
+Invoice Date: 2026-11-21
+PO No: PO-4413
+Items:
+SKU-TP72 | Packing tape 72mm | 300 | 41.00
+Taxable Value: 12300.00
+CGST @9%: 1107.00
+SGST @9%: 1107.00
+Total: 14514.00

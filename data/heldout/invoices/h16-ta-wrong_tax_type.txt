@@ -1,0 +1,21 @@
+வரி விலைப்பட்டியல் / GST Tax Invoice
+
+வழங்குநர் / Supplier: Held-out Supplier 16
+வழங்குநர் GSTIN / Supplier GSTIN: 33VHEFU9112T1ZM
+வாங்குபவர் / Buyer: Example Foods Pvt Ltd
+வாங்குபவர் GSTIN / Buyer GSTIN: 27AABCE1234F1Z5
+
+விலைப்பட்டியல் எண் / Invoice No: HO/TA/415
+விலைப்பட்டியல் தேதி / Invoice Date: 2026-12-16
+கொள்முதல் ஆணை எண் / PO No: PO-90016
+
+பொருள் குறியீடு / Item Code | விளக்கம் / Description | அளவு / Qty | விலை / Rate | தொகை / Amount
+HX16-1 | Corrugated box 5 ply | 75 | 698.99 | 52424.25
+HX16-2 | Cotton yarn 40s | 75 | 714.90 | 53617.50
+HX16-3 | SS304 sheet 1.5mm | 75 | 774.54 | 58090.50
+
+வரி விதிக்கத்தக்க மதிப்பு / Taxable Value: 164132.25
+GST விகிதம் / GST Rate: 12%
+மத்திய GST / CGST: 9847.93
+மாநில GST / SGST: 9847.93
+விலைப்பட்டியல் மொத்தம் / Invoice Total: 183828.12

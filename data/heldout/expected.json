@@ -1,0 +1,98 @@
+{
+ "h01-en-missing_po.txt": [
+  "human_review",
+  null
+ ],
+ "h02-en-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h03-en-total_error.txt": [
+  "hold",
+  null
+ ],
+ "h04-hi-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h05-mr-over_receipt.txt": [
+  "hold",
+  null
+ ],
+ "h06-ta-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h07-te-missing_po.txt": [
+  "human_review",
+  null
+ ],
+ "h08-kn-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h09-bn-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h10-gu-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h11-en-price_drift.txt": [
+  "hold",
+  null
+ ],
+ "h12-en-over_receipt.txt": [
+  "hold",
+  null
+ ],
+ "h13-en-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h14-hi-over_receipt.txt": [
+  "hold",
+  null
+ ],
+ "h15-mr-price_drift.txt": [
+  "hold",
+  null
+ ],
+ "h16-ta-wrong_tax_type.txt": [
+  "hold",
+  null
+ ],
+ "h17-te-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h18-kn-total_error.txt": [
+  "hold",
+  null
+ ],
+ "h19-bn-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h20-gu-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h21-en-price_drift.txt": [
+  "hold",
+  null
+ ],
+ "h22-en-clean.txt": [
+  "auto_approve",
+  null
+ ],
+ "h23-en-wrong_tax_type.txt": [
+  "hold",
+  null
+ ],
+ "h24-hi-clean.txt": [
+  "auto_approve",
+  null
+ ]
+}

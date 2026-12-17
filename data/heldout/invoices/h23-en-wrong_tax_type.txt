@@ -1,0 +1,25 @@
+GST TAX INVOICE
+
+Supplier: Held-out Supplier 23
+Supplier GSTIN: 29UQAFC3869Z1ZR
+
+Invoice No.: HO/EN/422
+Invoice Date: 2026-12-23
+PO No.: PO-90023
+E-Way Bill No.: 123456789012
+Vehicle No.: KA03AB1234
+Transporter Name: Self
+IRN: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+Bill To: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+
+Item Code  Description          Qty    Rate       Amount
+HX23-1     SS304 sheet 1.5mm    30     674.82     20,244.60
+HX23-2     Jute bag 50kg        125    521.27     65,158.75
+
+Taxable Value                               85,403.35
+GST Rate                                        12%
+CGST                                         5,124.20
+SGST                                         5,124.20
+Invoice Total                               95,651.75

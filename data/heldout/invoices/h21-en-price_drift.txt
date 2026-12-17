@@ -1,0 +1,30 @@
+GST TAX INVOICE
+
+Supplier: Held-out Supplier 21
+Supplier GSTIN: 29KXWFC8746B1ZC
+Buyer: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No.: HO/EN/420
+Invoice Date: 2026-12-21
+PO No.: PO-90021
+
+1. Item Code: HX21-1
+   Description: Corrugated box 5 ply
+   Quantity: 100
+   Rate: 1705.72
+   Amount: 170572.00
+
+2. Item Code: HX21-2
+   Description: Basmati rice 25kg
+   Quantity: 20
+   Rate: 321.22
+   Amount: 6424.40
+
+Taxable Value: 176996.40
+GST Rate: 5%
+IGST: 8849.82
+Invoice Total: 185846.22
+
+Amount in Words: One Lakh Eighty-Five Thousand Eight Hundred Forty-Six Rupees and Twenty-Two Paise Only
+
+Bank Details: Not provided

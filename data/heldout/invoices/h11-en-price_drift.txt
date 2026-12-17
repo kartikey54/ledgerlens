@@ -1,0 +1,24 @@
+GST TAX INVOICE
+
+IRN: a3f0c91d7e24b658a3f0c91d7e24b658a3f0c91d7e24b658a3f0c91d7e24b658
+E-Way Bill No.: 671238490152
+Vehicle No.: KA01AB1234
+Transporter Name: Southern Road Transport
+
+Supplier: Held-out Supplier 11
+Supplier GSTIN: 29PSSFU9608D1Z4
+Buyer: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+
+Invoice No.: HO/EN/410
+Invoice Date: 2026-12-11
+PO No.: PO-90011
+
+Item Code  Description         Qty  Rate     Amount
+HX11-1     BOPP tape 48mm       60   1658.10  99486.00
+HX11-2     SS304 sheet 1.5mm    40    740.65  29626.00
+HX11-3     Citric acid         100    565.38  56538.00
+
+Taxable Value: 185650.00
+IGST @ 5%:       9282.50
+Invoice Total:  194932.50

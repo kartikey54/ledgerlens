@@ -1,0 +1,12 @@
+TAX INVOICE
+Supplier: Shree Ganesh Packaging Pvt Ltd
+Supplier GSTIN: 27EHECG3704C1ZL
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: S0/123
+Invoice Date: 2026-11-21
+PO No: PO-51342
+Items:
+SKU-KBO00 | Stretch wrap | 60 | 2106.25
+Taxable Value: Rs. 126375.00
+IGST @18%: Rs. 22747.50
+Total: Rs. 149122.50

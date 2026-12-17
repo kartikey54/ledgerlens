@@ -10,7 +10,10 @@ Sarvam capabilities used:
                                      tool calling for exception investigation
   Translate    /translate            sarvam-translate:v1, IDs masked before translation
   Document AI  /doc-ai/v1/job/parse  scanned and photographed invoices
+  Bulbul       /text-to-speech       voice note to a supplier (bulbul:v3)
+  Saaras       /speech-to-text       approve or reject an invoice by voice (saaras:v3)
 """
+import base64
 import io
 import json
 import os
@@ -30,6 +33,10 @@ PRICES_INR = {
     "translate": 2.00,
     # per page
     "doc-parse": 0.50,
+    # per 1,000 characters (bulbul:v3)
+    "tts": 3.00,
+    # per minute of audio
+    "stt": 0.49,
 }
 
 
@@ -256,18 +263,60 @@ class Sarvam:
                            "ms": int((time.time() - t0) * 1000), "job_id": jid, "estimated": False})
         return md, pages
 
+    # ---- Speech: Bulbul (text to speech) and Saaras (speech to text) ---------------
+    def tts(self, text, language, speaker=None):
+        """Returns WAV bytes (b"" on failure). Billed per character."""
+        cost = len(text) / 1000.0 * PRICES_INR["tts"]
+        if self.offline:
+            self.calls.append({"api": "tts", "chars": len(text), "inr": cost, "ms": 0, "estimated": True})
+            return b""
+        body = {"text": text, "language_code": language, "model": "bulbul:v3"}
+        if speaker:
+            body["speaker"] = speaker
+        t0 = time.time()
+        try:
+            res = self._post("/text-to-speech", body)
+            audio = base64.b64decode((res.get("audios") or [""])[0])
+        except Exception as e:
+            self.calls.append({"api": "tts", "error": type(e).__name__, "inr": 0.0,
+                               "ms": int((time.time() - t0) * 1000), "estimated": False})
+            return b""
+        self.calls.append({"api": "tts", "chars": len(text), "inr": cost, "ms": int((time.time() - t0) * 1000),
+                           "estimated": False})
+        return audio
+
+    def stt(self, audio_path, language="unknown", seconds=None):
+        """Transcribe audio with Saaras. Returns the transcript ("" on failure)."""
+        secs = seconds if seconds is not None else wav_seconds(audio_path)
+        cost = max(secs, 1.0) / 60.0 * PRICES_INR["stt"]
+        if self.offline:
+            self.calls.append({"api": "stt", "seconds": secs, "inr": cost, "ms": 0, "estimated": True})
+            return ""
+        t0 = time.time()
+        try:
+            res = self._multipart("/speech-to-text", audio_path,
+                                  {"model": "saaras:v3", "mode": "transcribe", "language_code": language})
+        except Exception as e:
+            self.calls.append({"api": "stt", "error": type(e).__name__, "inr": 0.0,
+                               "ms": int((time.time() - t0) * 1000), "estimated": False})
+            return ""
+        self.calls.append({"api": "stt", "seconds": round(secs, 2), "inr": cost,
+                           "ms": int((time.time() - t0) * 1000), "estimated": False})
+        return res.get("transcript") or ""
+
     def _multipart(self, path, file_path, fields):
         boundary = "----ledgerlens" + uuid.uuid4().hex
         ext = os.path.splitext(file_path)[1].lower()
         ctype = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg",
-                 ".jpeg": "image/jpeg"}.get(ext, "application/octet-stream")
+                 ".jpeg": "image/jpeg", ".wav": "audio/wav"}.get(ext, "application/octet-stream")
         parts = []
         for k, v in fields.items():
             parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n"
                           % (boundary, k, v)).encode())
         parts.append(("--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\n"
                       "Content-Type: %s\r\n\r\n" % (boundary, os.path.basename(file_path), ctype)).encode())
-        parts.append(open(file_path, "rb").read())
+        with open(file_path, "rb") as f:
+            parts.append(f.read())
         parts.append(("\r\n--%s--\r\n" % boundary).encode())
         req = urllib.request.Request(BASE + path, data=b"".join(parts), method="POST", headers={
             "Content-Type": "multipart/form-data; boundary=" + boundary, "api-subscription-key": self.key})
@@ -276,6 +325,15 @@ class Sarvam:
 
     def total_inr(self):
         return sum(c["inr"] for c in self.calls)
+
+
+def wav_seconds(path):
+    import wave
+    try:
+        with wave.open(path) as w:
+            return w.getnframes() / float(w.getframerate())
+    except Exception:
+        return 0.0
 
 
 def parse_json_object(text):

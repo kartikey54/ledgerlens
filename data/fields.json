@@ -133,5 +133,41 @@
   "tax": 2275.0,
   "total": 47775.0,
   "n_items": 1
+ },
+ "16-deccan-rebill.txt": {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7815",
+  "po_no": "PO-4430",
+  "taxable_value": 36000.0,
+  "tax": 6480.0,
+  "total": 42480.0,
+  "n_items": 2
+ },
+ "17-ganesh-part-1.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1241",
+  "po_no": "PO-4413",
+  "taxable_value": 12300.0,
+  "tax": 2214.0,
+  "total": 14514.0,
+  "n_items": 1
+ },
+ "18-ganesh-part-2.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1252",
+  "po_no": "PO-4413",
+  "taxable_value": 12300.0,
+  "tax": 2214.0,
+  "total": 14514.0,
+  "n_items": 1
+ },
+ "19-agarwal-hindi-not-filed.txt": {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2259",
+  "po_no": "PO-4443",
+  "taxable_value": 62000.0,
+  "tax": 11160.0,
+  "total": 73160.0,
+  "n_items": 1
  }
 }

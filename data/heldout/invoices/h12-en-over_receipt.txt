@@ -1,0 +1,22 @@
+GST TAX INVOICE
+------------------------------
+Held-out Supplier 12
+GSTIN: 29EVNFX4070Y1ZE
+
+Inv#: HO/EN/411
+Dt: 2026-12-12
+PO: PO-90012
+
+Bill To: Example Foods Pvt Ltd
+GSTIN: 27AABCE1234F1Z5
+------------------------------
+Code    Description
+        Qty x Rate          Amount
+HX12-1  LED panel 2x2
+        100 x 868.99      86899.00
+HX12-2  Corrugated box 5 ply
+        60 x 712.53       42751.80
+------------------------------
+Taxable                 129650.80
+IGST 12%                 15558.10
+Grand Tot               145208.90

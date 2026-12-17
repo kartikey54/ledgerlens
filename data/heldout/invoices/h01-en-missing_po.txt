@@ -1,0 +1,18 @@
+GST TAX INVOICE
+
+Supplier: Held-out Supplier 01
+Supplier GSTIN: 29IHGFF6668S1ZO
+Buyer: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: HO/EN/400
+Invoice Date: 2026-12-01
+
+Sr | Item code | Description       | HSN | Qty | Unit | Rate    | Amount
+1  | HX01-1    | BOPP tape 48mm    |     | 5   |      | 228.72  | 1143.60
+2  | HX01-2    | Jute bag 50kg     |     | 62  |      | 1166.67 | 72333.54
+3  | HX01-3    | SS304 sheet 1.5mm |     | 37  |      | 990.81  | 36659.97
+
+Taxable Value: 110137.11
+GST Rate: 18%
+IGST: 19824.68
+Invoice Total: 129961.79

@@ -5,27 +5,32 @@
   {
    "name": "Shree Ganesh Packaging Pvt Ltd",
    "gstin": "27AAKCS4821M1ZW",
-   "language": "en-IN"
+   "language": "en-IN",
+   "msme": false
   },
   {
    "name": "Kaveri Spice Traders",
    "gstin": "33AAPFK7310Q1ZU",
-   "language": "ta-IN"
+   "language": "ta-IN",
+   "msme": true
   },
   {
    "name": "Deccan Industrial Supplies",
    "gstin": "29AAHCD2093L1Z8",
-   "language": "en-IN"
+   "language": "en-IN",
+   "msme": false
   },
   {
    "name": "अग्रवाल स्टील वर्क्स",
    "gstin": "09AAJFA5561R1ZQ",
-   "language": "hi-IN"
+   "language": "hi-IN",
+   "msme": true
   },
   {
    "name": "Navrang Labels",
    "gstin": "24AAGFN8844K1Z0",
-   "language": "gu-IN"
+   "language": "gu-IN",
+   "msme": false
   }
  ],
  "purchase_orders": [
@@ -58,6 +63,19 @@
      "desc": "Corrugated box 12in",
      "qty": 400,
      "rate": 24.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4413",
+   "supplier_gstin": "27AAKCS4821M1ZW",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-TP72",
+     "desc": "Packing tape 72mm",
+     "qty": 600,
+     "rate": 41.0
     }
    ]
   },
@@ -204,6 +222,19 @@
    ]
   },
   {
+   "po_no": "PO-4443",
+   "supplier_gstin": "09AAJFA5561R1ZQ",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-SSR12",
+     "desc": "SS rod 12mm",
+     "qty": 200,
+     "rate": 310.0
+    }
+   ]
+  },
+  {
    "po_no": "PO-4450",
    "supplier_gstin": "24AAGFN8844K1Z0",
    "gst_rate_pct": 12,
@@ -237,6 +268,15 @@
     {
      "sku": "SKU-CB12",
      "qty": 400
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4413",
+   "lines": [
+    {
+     "sku": "SKU-TP72",
+     "qty": 600
     }
    ]
   },
@@ -335,6 +375,15 @@
     {
      "sku": "SKU-SSF50",
      "qty": 100
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4443",
+   "lines": [
+    {
+     "sku": "SKU-SSR12",
+     "qty": 200
     }
    ]
   },

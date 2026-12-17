@@ -5,7 +5,8 @@ LABEL = {"auto_approve": "Auto-approved", "needs_approval": "Needs approval", "h
          "reject": "Rejected", "human_review": "Human review"}
 STEP = {"doc-parse": "Document AI (scans)", "extract": "105B read, reasoning off",
         "extract-retry": "105B re-read, reasoning on", "investigate": "105B investigator (tools)",
-        "translate": "Translate (vendor notes)"}
+        "translate": "Translate (vendor notes)", "reread": "105B self-check re-read",
+        "tts": "Bulbul voice note", "stt": "Saaras speech to text"}
 LANGS = {"en-IN": "English", "hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada",
          "bn-IN": "Bengali", "gu-IN": "Gujarati", "mr-IN": "Marathi"}
 ASSUME = [("invoices_per_month", "Invoices a month", "{:,.0f}"),
@@ -67,6 +68,31 @@ def curve_svg(curve):
             % (w, h, pad, h - 25, w, h - 25, "".join(bars)))
 
 
+def controls(rows):
+    """India-specific money controls, counted over one run."""
+    def has(r, s):
+        return any(s in i for i in r.get("issues") or [])
+    itc = [r for r in rows if has(r, "GSTR-2B")]
+    itc_inr = 0.0
+    for r in itc:
+        for i in r["issues"]:
+            if "credit of" in i:
+                try:
+                    itc_inr += float(i.split("credit of ")[1].split()[0])
+                except (IndexError, ValueError):
+                    pass
+    msme_open = [r for r in rows if r.get("msme_pay_by") and r["action"] in ("hold", "human_review", "needs_approval")]
+    misreads = [r for r in rows if (r.get("finding") or {}).get("extraction_error")]
+    return {"rebilling_held": sum(has(r, "already billed") for r in rows),
+            "rebilling_inr": round(sum(r.get("total") or 0 for r in rows if has(r, "already billed")), 2),
+            "gstr2b_flagged": len(itc), "itc_at_risk_inr": round(itc_inr, 2),
+            "msme_invoices": sum(bool(r.get("msme_pay_by")) for r in rows),
+            "msme_waiting": len(msme_open), "msme_waiting_inr": round(sum(r.get("total") or 0 for r in msme_open), 2),
+            "msme_earliest_pay_by": min([r["msme_pay_by"] for r in msme_open] or [None], key=lambda d: d or "9"),
+            "misreads_caught": len(misreads),
+            "rereads": sum((r.get("finding") or {}).get("tools_used", []).count("reread_source") for r in rows)}
+
+
 def write_html(path, rep, chain_ok=True):
     e = html.escape
     rows, r, acc, lat = rep["rows"], rep["roi"], rep.get("accuracy"), rep["latency_by_tier"]
@@ -85,9 +111,13 @@ def write_html(path, rep, chain_ok=True):
         parts = ["<br>".join(e(i) for i in x["issues"]) or "clean"]
         f = x.get("finding")
         if f:
-            parts.append("<div class=ag><b>Investigator</b> ({} tool calls{}): {}{}</div>".format(
+            parts.append("<div class=ag><b>Investigator</b> ({} tool calls{}): {}{}{}</div>".format(
                 len(f.get("tools_used") or []), ", ₹%.3f" % f["inr"] if f.get("inr") else "", e(f["summary"]),
-                ("<br><b>Re-checked by rules:</b> " + e(f["verified"])) if f.get("verified") else ""))
+                ("<br><b>Re-checked by rules:</b> " + e(f["verified"])) if f.get("verified") else "",
+                ("<br><b>Self-check, our misread:</b> " + e(f["corrected_recheck"])) if f.get("extraction_error") else ""))
+        if x.get("msme_pay_by") and x["action"] != "auto_approve":
+            parts.append("<div class=ag>MSME supplier: pay by {} to keep the deduction (s.43B(h))</div>".format(
+                e(x["msme_pay_by"])))
         if x.get("vendor_note"):
             parts.append("<div class=vn><b>Note to supplier ({})</b>: {}</div>".format(
                 e(LANGS.get(x["language"], x["language"])), e(x["vendor_note"])))
@@ -107,11 +137,19 @@ def write_html(path, rep, chain_ok=True):
         if acc.get("fields_total"):
             kpi.append(("%d of %d" % (acc["fields_correct"], acc["fields_total"]), "extracted fields correct"))
     kpi += [("₹%.2f" % rep["measured_run_ai_inr"], "AI spend, this run (%s)" % ("measured" if rep["mode"] == "live" else "estimated")),
-            ("₹%.3f" % (rep["measured_run_ai_inr"] / max(n, 1)), "AI per invoice, this run"),
-            ("₹%.2f" % r["ai_inr_per_invoice"], "projected AI per invoice at production mix"),
+            ("₹%.3f" % (rep["measured_run_ai_inr"] / max(n, 1)), "average AI per invoice in this run's mix"),
+            ("₹%.2f" % r["ai_inr_per_invoice"], "projected per invoice if 30% arrive as scans" if
+             abs(r["assumptions"].get("scanned_share", 0) - 0.3) < 1e-9 else "projected per invoice at production mix"),
             (inr(r["monthly_saving_inr"]), "saved a month at %s invoices" % indian_group(r["assumptions"]["invoices_per_month"])),
             (indian_group(r["hours_freed_per_month"]), "staff hours freed a month")]
     k = "".join("<div class=k><b>{}</b><span>{}</span></div>".format(e(v), e(t)) for v, t in kpi)
+    c = rep.get("controls") or controls(rows)
+    ctl = "".join("<div class=k><b>{}</b><span>{}</span></div>".format(e(v), e(t)) for v, t in [
+        ("%d" % c["rebilling_held"], "re-billed POs held (%s), the PO was already billed" % inr(c["rebilling_inr"])),
+        (inr(c["itc_at_risk_inr"]), "GST credit at risk: %d invoices not in the supplier's GSTR-2B" % c["gstr2b_flagged"]),
+        ("%d" % c["msme_waiting"], "MSME invoices waiting for a person (%s); earliest pay-by %s" % (
+            inr(c["msme_waiting_inr"]), c["msme_earliest_pay_by"] or "none")),
+        ("%d of %d" % (c["misreads_caught"], c["rereads"]), "self-check re-reads that found our own misread")])
     a = r["assumptions"]
     assume = "".join("<tr><td>{}</td><td>{}</td></tr>".format(e(lbl), e(_fmt(a[key], how)))
                      for key, lbl, how in ASSUME if key in a)
@@ -146,6 +184,7 @@ th{{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#5b6570
 <h1>LedgerLens: accounts-payable run</h1>
 <small>Sarvam mode: {mode}. Audit chain: {chain}, head {head}. {n} invoices. Synthetic data.</small>
 <div class=ks>{k}</div>
+<h2>Money controls (India)</h2><div class=ks style="grid-template-columns:repeat(4,1fr);margin-top:0">{ctl}</div>
 <div class=two><div><h2>Where the AI money went, this run</h2><div class=card>{bars}</div></div>
 <div><h2>Read latency by tier</h2><div class=card><table><tr><th>Tier or step</th><th>n</th><th>avg</th><th>p95</th></tr>{lat}</table></div></div></div>
 {curve}<h2>Every invoice</h2><div class=card><table><tr><th>Invoice</th><th>Supplier language</th><th>Input</th><th>Read by</th><th>AI cost</th><th>Decision</th><th>Findings</th></tr>{tr}</table></div>
@@ -154,6 +193,7 @@ th{{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#5b6570
 </main>""".format(mode=e(rep["mode"]), chain="intact" if chain_ok else "BROKEN", head=e(rep["audit_head"][:16]),
                   curve=("<h2>Learning: LLM reads fall as supplier layouts are learned</h2><div class=card>%s</div>"
                          % curve_svg(rep.get("learning_curve"))) if rep.get("learning_curve") else "",
-                  n=n, k=k, bars=bars or "<small>no paid calls</small>", lat=lat_rows, tr=tr, assume=assume,
+                  n=n, k=k, ctl=ctl, bars=bars or "<small>no paid calls</small>", lat=lat_rows, tr=tr, assume=assume,
                   result=result)
-    open(path, "w", encoding="utf-8").write(doc)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(doc)

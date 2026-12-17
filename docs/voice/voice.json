@@ -1,0 +1,49 @@
+{
+ "measured_live_2026_12_17": {
+  "tts": {
+   "model": "bulbul:v3",
+   "language": "hi-IN",
+   "text": "इनवॉइस 2211 मंज़ूर है। फ़ाइनेंस कंट्रोलर।",
+   "chars": 41,
+   "inr": 0.123,
+   "ms": 4805,
+   "audio_seconds": 3.5
+  },
+  "stt": {
+   "model": "saaras:v3",
+   "language": "hi-IN",
+   "transcript": "इनवॉइस दो दो एक एक मंज़ूर है, फाइनेंस कंट्रोलर।",
+   "inr": 0.02857,
+   "ms": 2066
+  }
+ },
+ "approve": {
+  "file": "voice/approve-2211-hi.wav",
+  "transcript": "इनवॉइस दो दो एक एक मंज़ूर है, फाइनेंस कंट्रोलर।",
+  "decision": "approve",
+  "invoice_no": "ASW-2211",
+  "inr": 0.02857
+ },
+ "audit_row": {
+  "audio_file": "approve-2211-hi.wav",
+  "audio_sha256": "53cab57b3f14708f773e0b5466a87b896161086c5b41178db942afb76a317cd7",
+  "by": "finance controller (voice)",
+  "channel": "voice",
+  "decision": "approve",
+  "event": "human_decision",
+  "from_state": "needs_approval",
+  "invoice_no": "ASW-2211",
+  "note": "by voice",
+  "prev": "ef3b79f75fe54861e8874d10e387ab6d2893678b7164ad3875c71266a79be811",
+  "stt_inr": 0.02857,
+  "stt_model": "saaras:v3",
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "transcript": "इनवॉइस दो दो एक एक मंज़ूर है, फाइनेंस कंट्रोलर।",
+  "ts": 1797481731.665
+ },
+ "chain_ok": [
+  true,
+  0
+ ],
+ "note": "The audio clip was made with Bulbul for the demo, then transcribed live by Saaras. The decision row was written by python3 -m ledgerlens voice-approve logic onto the demo set's chain using that recorded transcript."
+}

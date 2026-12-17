@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -8,11 +9,26 @@ from ledgerlens import gst
 from ledgerlens.agent import Records, investigate
 from ledgerlens.extract import (Extractor, RULE_LABELS, coerce, confidence, parse_with_labels, to_num,
                                 validate)
-from ledgerlens.pipeline import (language, pending_state, record_human_decision, roi, run, verify_chain)
+from ledgerlens.pipeline import (AuditLog, audit_key, language, pending_state, record_human_decision, roi, run,
+                                 vendor_note, verify_chain)
 from ledgerlens.sarvam import Sarvam, llm_cost, mask, parse_json_object, unmask
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(HERE, "data")
+# tests sign anchors with a throwaway key, never the user's ~/.ledgerlens key
+_KEYDIR = tempfile.mkdtemp()
+os.environ["LEDGERLENS_AUDIT_KEY_FILE"] = os.path.join(_KEYDIR, "audit.key")
+os.environ.pop("LEDGERLENS_AUDIT_KEY", None)
+
+
+def _readf(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _writef(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 class GstTests(unittest.TestCase):
@@ -44,7 +60,7 @@ class PipelineTests(unittest.TestCase):
     def setUpClass(cls):
         cls.out = tempfile.mkdtemp()
         cls.rows, cls.head = run(DATA, cls.out, Sarvam(offline=True))
-        cls.expected = json.load(open(os.path.join(DATA, "expected.json")))
+        cls.expected = json.loads(_readf(os.path.join(DATA, "expected.json")))
 
     @classmethod
     def tearDownClass(cls):
@@ -83,7 +99,7 @@ class PipelineTests(unittest.TestCase):
         for r in self.rows:
             if r["action"] in ("hold", "human_review"):
                 self.assertTrue(r["finding"]["tools_used"])
-        self.assertIn("agent_tool_call", open(os.path.join(self.out, "audit.jsonl"), encoding="utf-8").read())
+        self.assertIn("agent_tool_call", _readf(os.path.join(self.out, "audit.jsonl")))
 
     def test_missing_po_is_matched_and_rechecked_by_rules(self):
         f = self.row("11")["finding"]
@@ -93,11 +109,11 @@ class PipelineTests(unittest.TestCase):
     def test_audit_chain_detects_tampering(self):
         path = os.path.join(self.out, "audit.jsonl")
         self.assertEqual(verify_chain(path, os.path.join(self.out, "runs.jsonl")), (True, 0))
-        lines = open(path, encoding="utf-8").read().splitlines()
+        lines = _readf(path).splitlines()
         i = next(n for n, l in enumerate(lines) if "\"hold\"" in l and "invoice_decided" in l)
         lines[i] = lines[i].replace("\"hold\"", "\"auto_approve\"")
         tampered = os.path.join(self.out, "tampered.jsonl")
-        open(tampered, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        _writef(tampered, "\n".join(lines) + "\n")
         self.assertFalse(verify_chain(tampered)[0])
 
     def test_truncated_log_fails_against_anchor(self):
@@ -105,8 +121,8 @@ class PipelineTests(unittest.TestCase):
         try:
             run(DATA, d, Sarvam(offline=True))
             path = os.path.join(d, "audit.jsonl")
-            lines = open(path, encoding="utf-8").read().splitlines()
-            open(path, "w", encoding="utf-8").write("\n".join(lines[:-3]) + "\n")
+            lines = _readf(path).splitlines()
+            _writef(path, "\n".join(lines[:-3]) + "\n")
             self.assertTrue(verify_chain(path)[0])                                  # chain alone looks fine
             self.assertFalse(verify_chain(path, os.path.join(d, "runs.jsonl"))[0])  # anchor catches it
         finally:
@@ -117,7 +133,7 @@ class PipelineTests(unittest.TestCase):
         try:
             run(DATA, d, Sarvam(offline=True))
             run(DATA, d, Sarvam(offline=True))
-            text = open(os.path.join(d, "audit.jsonl"), encoding="utf-8").read()
+            text = _readf(os.path.join(d, "audit.jsonl"))
             self.assertEqual(text.count("\"run_start\""), 2)
             self.assertEqual(verify_chain(os.path.join(d, "audit.jsonl"), os.path.join(d, "runs.jsonl")), (True, 0))
         finally:
@@ -136,6 +152,65 @@ class PipelineTests(unittest.TestCase):
             record_human_decision(path, "NO-SUCH-1", "approve", "finance controller")
         with self.assertRaises(ValueError):          # auto-approved, nobody needs to act
             record_human_decision(path, "KST-0931", "reject", "finance controller")
+
+    def test_rebilling_the_same_po_is_held(self):
+        r = self.row("16-")
+        self.assertEqual(r["action"], "hold")
+        self.assertTrue(any("already billed 120 on DIS/7781" in i for i in r["issues"]))
+
+    def test_split_billing_within_the_po_passes(self):
+        self.assertEqual(self.row("17-")["action"], "auto_approve")
+        self.assertEqual(self.row("18-")["action"], "auto_approve")
+
+    def test_invoice_missing_from_gstr2b_is_held_with_a_gst_return_note(self):
+        r = self.row("19-")
+        self.assertEqual(r["issues"], ["not in the supplier's GSTR-2B filing: input tax credit of 11160.00 at risk"])
+        self.assertIn("GSTR-1", vendor_note({"invoice_no": "X"}, r["issues"]))
+
+    def test_msme_suppliers_get_a_45_day_pay_by_date(self):
+        self.assertEqual(self.row("19-")["msme_pay_by"], "2027-01-09")      # 25 Nov + 45 days
+        self.assertIsNone(self.row("01-")["msme_pay_by"])                    # not an MSME
+
+    def test_signed_anchors_catch_a_rewritten_log(self):
+        d = tempfile.mkdtemp()
+        try:
+            run(DATA, d, Sarvam(offline=True))
+            path, anchors = os.path.join(d, "audit.jsonl"), os.path.join(d, "runs.jsonl")
+            key = audit_key()
+            self.assertEqual(verify_chain(path, anchors, key), (True, 0))
+            # an attacker edits a decision, re-hashes the whole chain and rewrites the anchor
+            rows = [json.loads(l) for l in _readf(path).splitlines()]
+            prev, out = "0" * 64, []
+            for r in rows:
+                if r.get("file", "").startswith("02-"):
+                    r["action"] = "auto_approve"
+                r["prev"] = prev
+                line = json.dumps(r, ensure_ascii=False, sort_keys=True, default=str)
+                prev = hashlib.sha256(line.encode()).hexdigest()
+                out.append(line)
+            _writef(path, "\n".join(out) + "\n")
+            a = json.loads(_readf(anchors).splitlines()[0])
+            a["head"] = prev
+            _writef(anchors, json.dumps(a) + "\n")
+            self.assertEqual(verify_chain(path, anchors), (True, 0))           # unsigned check is fooled
+            self.assertEqual(verify_chain(path, anchors, key), (False, -2))    # the signature is not
+        finally:
+            shutil.rmtree(d)
+
+    def test_same_invoice_number_from_two_suppliers_needs_the_gstin(self):
+        d = tempfile.mkdtemp()
+        try:
+            path = os.path.join(d, "audit.jsonl")
+            log = AuditLog(path)
+            for g in ("27AAAAA0000A1Z5", "33BBBBB1111B1Z5"):
+                log.write({"event": "invoice_decided", "invoice_no": "INV-1", "supplier_gstin": g, "action": "hold"})
+            with self.assertRaises(ValueError):
+                pending_state(path, "INV-1")
+            record_human_decision(path, "INV-1", "approve", "controller", supplier_gstin="33BBBBB1111B1Z5")
+            self.assertEqual(pending_state(path, "INV-1", "33BBBBB1111B1Z5"), "decided:approve")
+            self.assertEqual(pending_state(path, "INV-1", "27AAAAA0000A1Z5"), "hold")
+        finally:
+            shutil.rmtree(d)
 
     def test_failed_llm_call_goes_to_human_review(self):
         class Down(Sarvam):
@@ -163,7 +238,7 @@ class PipelineTests(unittest.TestCase):
         out = tempfile.mkdtemp()
         try:
             rows, _ = run(DATA, out, Weird(api_key="x", offline=False))
-            self.assertEqual(len(rows), 15)
+            self.assertEqual(len(rows), 19)
             for r in rows:
                 if r["tier"] == "sarvam-105b":
                     self.assertEqual(r["action"], "human_review")
@@ -174,10 +249,11 @@ class PipelineTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         try:
             shutil.copytree(DATA, os.path.join(d, "data"))
-            open(os.path.join(d, "data", "invoices", "00-broken.pdf"), "wb").write(b"%PDF-garbage")
+            with open(os.path.join(d, "data", "invoices", "00-broken.pdf"), "wb") as f:
+                f.write(b"%PDF-garbage")
             os.remove(os.path.join(d, "data", "inbox.json"))
             rows, _ = run(os.path.join(d, "data"), os.path.join(d, "out"), Sarvam(offline=True))
-            self.assertEqual(len(rows), 16)
+            self.assertEqual(len(rows), 20)
             self.assertEqual(rows[0]["action"], "human_review")
         finally:
             shutil.rmtree(d)
@@ -187,7 +263,7 @@ class PipelineTests(unittest.TestCase):
         try:
             shutil.copytree(DATA, os.path.join(d, "data"))
             inv = os.path.join(d, "data", "invoices")
-            shutil.copy(os.path.join(inv, "11-ganesh-no-po.txt"), os.path.join(inv, "16-ganesh-no-po-again.txt"))
+            shutil.copy(os.path.join(inv, "11-ganesh-no-po.txt"), os.path.join(inv, "20-ganesh-no-po-again.txt"))
             rows, _ = run(os.path.join(d, "data"), os.path.join(d, "out"), Sarvam(offline=True))
             self.assertEqual(rows[-1]["action"], "reject")
             self.assertIn("same document as 11-ganesh-no-po.txt", rows[-1]["issues"][0])
@@ -252,7 +328,7 @@ class ExtractTests(unittest.TestCase):
                         "taxable_value": 36000, "total": 42480, "igst": 6480,
                         "items": [{"sku": "SKU-BRG6", "qty": 120, "rate": 145}, {"sku": "SKU-BLT8", "qty": 60, "rate": 310}]}
         ex = Extractor(Fake(api_key="x", offline=False), "27AABCE1234F1Z5")
-        inv, tier, conf, info = ex.extract(open(os.path.join(DATA, "invoices", "06-deccan-new-layout.txt")).read())
+        inv, tier, conf, info = ex.extract(_readf(os.path.join(DATA, "invoices", "06-deccan-new-layout.txt")))
         self.assertEqual(calls, ["none", "medium"])
         self.assertEqual(conf, 1.0)
         self.assertEqual(len(info["llm_attempts"]), 2)
@@ -301,6 +377,37 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual(parse_json_object("no json"), {})
 
 
+class VoiceTests(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.path = os.path.join(self.d, "audit.jsonl")
+        log = AuditLog(self.path)
+        log.write({"event": "invoice_decided", "invoice_no": "ASW-2211", "supplier_gstin": "09X", "action": "needs_approval"})
+        log.write({"event": "invoice_decided", "invoice_no": "KST-0931", "supplier_gstin": "33Y", "action": "auto_approve"})
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def test_hindi_approval_with_devanagari_digits_finds_the_invoice(self):
+        from ledgerlens.voice import intent
+        self.assertEqual(intent("इनवॉइस २२११ मंज़ूर है", self.path), ("approve", ("09X", "ASW-2211")))
+
+    def test_spoken_digits_from_speech_to_text(self):
+        from ledgerlens.voice import intent
+        # what Saaras actually returned for the Bulbul clip in docs/voice
+        self.assertEqual(intent("इनवॉइस दो दो एक एक मंज़ूर है, फाइनेंस कंट्रोलर।", self.path),
+                         ("approve", ("09X", "ASW-2211")))
+
+    def test_unclear_or_unknown_voice_commands_are_refused(self):
+        from ledgerlens.voice import intent
+        for t in ("इनवॉइस 2211 के बारे में बात करनी है",      # neither approve nor reject
+                  "approve invoice 0931",                       # auto-approved, nobody is waiting on it
+                  "approve and reject 2211",                    # both
+                  "approve it"):                                # no number
+            with self.assertRaises(ValueError):
+                intent(t, self.path)
+
+
 class AgentTests(unittest.TestCase):
     def test_cut_off_json_reply_still_gives_a_summary(self):
         from ledgerlens.agent import _final
@@ -309,7 +416,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(f["cause"], "price")
 
     def test_investigator_tools_read_only_records(self):
-        master = json.load(open(os.path.join(DATA, "master.json"), encoding="utf-8"))
+        master = json.loads(_readf(os.path.join(DATA, "master.json")))
         rec = Records(master, master["buyer_gstin"])
         self.assertEqual(rec.call("lookup_po", {"po_no": "PO-4410"})["po_no"], "PO-4410")
         self.assertIn("error", rec.call("lookup_po", {"po_no": "PO-0000"}))
@@ -321,6 +428,48 @@ class AgentTests(unittest.TestCase):
         ev = '{"total": 114180.0, "expected": 113280.0, "rate": 24.0}'
         self.assertEqual(grounded("Total 1,14,180.00 is 900.00 over 113280.", ev), [])
         self.assertEqual(grounded("Expected total is 11904.00.", ev), [11904.0])
+
+    def test_investigator_catches_its_own_misread(self):
+        # the m011 case: the model read 1,645.50 as 164.55; the document and the PO agree
+        source = ("बीजक क्रमांक: S22/101\nखरेदी आदेश क्रमांक: PO-51010\nवस्तू:\n"
+                  "SKU-QAN22 | Coconut oil 15L | 10 | 1,645.50\nSKU-XNJ22 | Turmeric powder | 150 | 206.01\n"
+                  "करपात्र मूल्य: 47,356.50\nसीजीएसटी @9%: 4,262.09\nएसजीएसटी @9%: 4,262.09\nएकूण रक्कम: 55,880.67\n")
+        buyer = gst.make_gstin("27", "AABCE1234F")
+        sup = gst.make_gstin("27", "VMXFO4987I")
+        master = {"purchase_orders": [{"po_no": "PO-51010", "supplier_gstin": sup, "gst_rate_pct": 18, "lines": [
+            {"sku": "SKU-QAN22", "qty": 10, "rate": 1645.5}, {"sku": "SKU-XNJ22", "qty": 150, "rate": 206.01}]}],
+            "goods_receipts": [{"po_no": "PO-51010", "lines": [{"sku": "SKU-QAN22", "qty": 10},
+                                                               {"sku": "SKU-XNJ22", "qty": 150}]}]}
+        inv = {"supplier_gstin": sup, "invoice_no": "S22/101", "po_no": "PO-51010", "taxable_value": 47356.5,
+               "cgst": 4262.09, "sgst": 4262.09, "igst": 0.0, "total": 55880.67,
+               "items": [{"sku": "SKU-QAN22", "qty": 10.0, "rate": 164.55}, {"sku": "SKU-XNJ22", "qty": 150.0, "rate": 206.01}]}
+        f = investigate(Sarvam(offline=True), Records(master, buyer), inv, ["extraction confidence 86%"],
+                        source=source, read={"confidence": 0.86, "retried": True})
+        self.assertIn("reread_source", f["tools_used"])
+        self.assertEqual(f["suggested_action"], "fix_extraction_and_recheck")
+        self.assertIn("rate 164.55 -> 1645.5", f["extraction_error"])
+        self.assertIn("passes every check", f["corrected_recheck"])
+
+    def test_a_wrong_reread_does_not_override_a_consistent_extraction(self):
+        from ledgerlens.agent import make_reread
+
+        class Misreader(Sarvam):   # a re-read that confuses the columns, as seen live on the held-out set
+            def chat_json(self, *a, **k):
+                return {"qty": 50, "rate": 60, "amount": 1193.17, "quote": "x"}
+        inv = {"taxable_value": 71590.2, "items": [{"sku": "HX05-1", "qty": 60.0, "rate": 1193.17}]}
+        reread, dis = make_reread(Misreader(api_key="x", offline=False), inv,
+                                  "HX05-1 | Jute bag 50kg | 60 | 1193.17 | 71590.20\nTaxable: 71590.20")
+        out = reread("HX05-1")
+        self.assertFalse(out["matches_extracted"])
+        self.assertIsNone(out["verified_by"])
+        self.assertEqual(dis, [])
+
+    def test_real_supplier_error_is_not_explained_away(self):
+        rows = {r["file"]: r for r in run(DATA, tempfile.mkdtemp(), Sarvam(offline=True))[0]}
+        f = rows["02-ganesh-price-drift.txt"]["finding"]
+        self.assertIn("reread_source", f["tools_used"])                 # it checked its own read first
+        self.assertNotIn("extraction_error", f)                         # the document really says 26.40
+        self.assertEqual(rows["02-ganesh-price-drift.txt"]["action"], "hold")
 
     def test_live_tool_loop_logs_each_call(self):
         turns = [{"tool_calls": [{"id": "c1", "function": {"name": "lookup_po", "arguments": "{\"po_no\": \"PO-4410\"}"}}], "_inr": 0.01},
@@ -335,7 +484,7 @@ class AgentTests(unittest.TestCase):
 
             def write(self, r):
                 self.rows.append(r)
-        master = json.load(open(os.path.join(DATA, "master.json"), encoding="utf-8"))
+        master = json.loads(_readf(os.path.join(DATA, "master.json")))
         log = Log()
         f = investigate(Fake(api_key="x", offline=False), Records(master, master["buyer_gstin"]),
                         {"invoice_no": "I-1", "po_no": "PO-4410"}, ["price"], audit=log)

@@ -1,0 +1,29 @@
+GST TAX INVOICE
+
+Supplier: Held-out Supplier 03
+Supplier GSTIN: 29PNYFZ1580P1ZN
+Buyer: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No.: HO/EN/402
+Invoice Date: 2026-12-03
+PO No.: PO-90003
+
+1. Item Code: HX03-1
+   Description: Citric acid
+   Quantity: 60
+   Rate: 1673.96
+   Amount: 100437.60
+
+2. Item Code: HX03-2
+   Description: Jute bag 50kg
+   Quantity: 150
+   Rate: 495.54
+   Amount: 74331.00
+
+Taxable Value: 174768.60
+IGST (5%): 8738.43
+Invoice Total: 184007.03
+
+Amount in Words: One Lakh Eighty-Four Thousand Seven Rupees and Three Paise Only
+
+Bank Details: Not provided

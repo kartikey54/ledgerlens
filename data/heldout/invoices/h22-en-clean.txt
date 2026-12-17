@@ -1,0 +1,20 @@
+TAX INVOICE
+
+आपूर्तिकर्ता / Supplier: Held-out Supplier 22
+आपूर्तिकर्ता जीएसटीआईएन / Supplier GSTIN: 29AUOFH5927I1ZN
+
+खरीदार / Buyer: Example Foods Pvt Ltd
+खरीदार जीएसटीआईएन / Buyer GSTIN: 27AABCE1234F1Z5
+
+बीजक संख्या / Invoice No: HO/EN/421
+बीजक तिथि / Invoice Date: 2026-12-22
+क्रय आदेश संख्या / PO No: PO-90022
+
+वस्तु कोड / Item Code | विवरण / Description | मात्रा / Qty | दर / Rate | राशि / Amount
+HX22-1 | Copper wire 2.5 sq mm | 75 | 1664.40 | 124830.00
+HX22-2 | Basmati rice 25kg | 10 | 1203.13 | 12031.30
+
+कर योग्य मूल्य / Taxable Value: 136861.30
+जीएसटी दर / GST Rate: 5%
+एकीकृत जीएसटी / IGST: 6843.06
+बीजक कुल / Invoice Total: 143704.36

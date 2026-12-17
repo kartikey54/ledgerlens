@@ -1,0 +1,996 @@
+{
+ "buyer": "Example Foods Pvt Ltd",
+ "buyer_gstin": "27AABCE1234F1Z5",
+ "suppliers": [
+  {
+   "name": "Held-out Supplier 01",
+   "gstin": "29IHGFF6668S1ZO",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 02",
+   "gstin": "29VJMFA9116C1ZD",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 03",
+   "gstin": "29PNYFZ1580P1ZN",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 04",
+   "gstin": "09PLPFG1841F1ZA",
+   "language": "hi-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 05",
+   "gstin": "27AASFF1430B1ZR",
+   "language": "mr-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 06",
+   "gstin": "33IXJFD9019N1ZK",
+   "language": "ta-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 07",
+   "gstin": "36FOHFJ2663T1ZN",
+   "language": "te-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 08",
+   "gstin": "29IRXFU2523R1ZV",
+   "language": "kn-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 09",
+   "gstin": "19MNEFT7166K1ZH",
+   "language": "bn-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 10",
+   "gstin": "24HZAFN2947Q1ZA",
+   "language": "gu-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 11",
+   "gstin": "29PSSFU9608D1Z4",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 12",
+   "gstin": "29EVNFX4070Y1ZE",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 13",
+   "gstin": "29IFHFV5986D1Z3",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 14",
+   "gstin": "09KYWFZ2782P1Z4",
+   "language": "hi-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 15",
+   "gstin": "27RYMFA5719H1ZG",
+   "language": "mr-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 16",
+   "gstin": "33VHEFU9112T1ZM",
+   "language": "ta-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 17",
+   "gstin": "36FWMFH9345F1ZO",
+   "language": "te-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 18",
+   "gstin": "29KLWFY3507Z1ZK",
+   "language": "kn-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 19",
+   "gstin": "19MCZFT3609S1ZF",
+   "language": "bn-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 20",
+   "gstin": "24MJTFS8862Z1ZL",
+   "language": "gu-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 21",
+   "gstin": "29KXWFC8746B1ZC",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 22",
+   "gstin": "29AUOFH5927I1ZN",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 23",
+   "gstin": "29UQAFC3869Z1ZR",
+   "language": "en-IN",
+   "msme": false
+  },
+  {
+   "name": "Held-out Supplier 24",
+   "gstin": "09TIHFY2895U1ZR",
+   "language": "hi-IN",
+   "msme": false
+  }
+ ],
+ "purchase_orders": [
+  {
+   "po_no": "PO-90001",
+   "supplier_gstin": "29IHGFF6668S1ZO",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX01-1",
+     "desc": "BOPP tape 48mm",
+     "qty": 5,
+     "rate": 228.72
+    },
+    {
+     "sku": "HX01-2",
+     "desc": "Jute bag 50kg",
+     "qty": 62,
+     "rate": 1166.67
+    },
+    {
+     "sku": "HX01-3",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 37,
+     "rate": 990.81
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90002",
+   "supplier_gstin": "29VJMFA9116C1ZD",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX02-1",
+     "desc": "Basmati rice 25kg",
+     "qty": 37,
+     "rate": 1287.8
+    },
+    {
+     "sku": "HX02-2",
+     "desc": "Jute bag 50kg",
+     "qty": 62,
+     "rate": 1408.51
+    },
+    {
+     "sku": "HX02-3",
+     "desc": "Citric acid",
+     "qty": 5,
+     "rate": 792.27
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90003",
+   "supplier_gstin": "29PNYFZ1580P1ZN",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX03-1",
+     "desc": "Citric acid",
+     "qty": 60,
+     "rate": 1673.96
+    },
+    {
+     "sku": "HX03-2",
+     "desc": "Jute bag 50kg",
+     "qty": 150,
+     "rate": 495.54
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90004",
+   "supplier_gstin": "09PLPFG1841F1ZA",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX04-1",
+     "desc": "BOPP tape 48mm",
+     "qty": 75,
+     "rate": 1367.05
+    },
+    {
+     "sku": "HX04-2",
+     "desc": "Basmati rice 25kg",
+     "qty": 20,
+     "rate": 153.67
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90005",
+   "supplier_gstin": "27AASFF1430B1ZR",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX05-1",
+     "desc": "Jute bag 50kg",
+     "qty": 60,
+     "rate": 1193.17
+    },
+    {
+     "sku": "HX05-2",
+     "desc": "LED panel 2x2",
+     "qty": 40,
+     "rate": 975.88
+    },
+    {
+     "sku": "HX05-3",
+     "desc": "Basmati rice 25kg",
+     "qty": 40,
+     "rate": 1046.92
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90006",
+   "supplier_gstin": "33IXJFD9019N1ZK",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX06-1",
+     "desc": "Cotton yarn 40s",
+     "qty": 37,
+     "rate": 548.33
+    },
+    {
+     "sku": "HX06-2",
+     "desc": "Basmati rice 25kg",
+     "qty": 62,
+     "rate": 1301.52
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90007",
+   "supplier_gstin": "36FOHFJ2663T1ZN",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX07-1",
+     "desc": "Cotton yarn 40s",
+     "qty": 250,
+     "rate": 537.52
+    },
+    {
+     "sku": "HX07-2",
+     "desc": "Turmeric powder",
+     "qty": 20,
+     "rate": 1265.43
+    },
+    {
+     "sku": "HX07-3",
+     "desc": "BOPP tape 48mm",
+     "qty": 20,
+     "rate": 178.37
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90008",
+   "supplier_gstin": "29IRXFU2523R1ZV",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX08-1",
+     "desc": "Citric acid",
+     "qty": 20,
+     "rate": 592.47
+    },
+    {
+     "sku": "HX08-2",
+     "desc": "Turmeric powder",
+     "qty": 250,
+     "rate": 202.93
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90009",
+   "supplier_gstin": "19MNEFT7166K1ZH",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX09-1",
+     "desc": "Turmeric powder",
+     "qty": 60,
+     "rate": 106.69
+    },
+    {
+     "sku": "HX09-2",
+     "desc": "LED panel 2x2",
+     "qty": 20,
+     "rate": 1027.36
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90010",
+   "supplier_gstin": "24HZAFN2947Q1ZA",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX10-1",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 150,
+     "rate": 430.21
+    },
+    {
+     "sku": "HX10-2",
+     "desc": "Copper wire 2.5 sq mm",
+     "qty": 20,
+     "rate": 825.19
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90011",
+   "supplier_gstin": "29PSSFU9608D1Z4",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX11-1",
+     "desc": "BOPP tape 48mm",
+     "qty": 60,
+     "rate": 1549.63
+    },
+    {
+     "sku": "HX11-2",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 40,
+     "rate": 740.65
+    },
+    {
+     "sku": "HX11-3",
+     "desc": "Citric acid",
+     "qty": 100,
+     "rate": 565.38
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90012",
+   "supplier_gstin": "29EVNFX4070Y1ZE",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX12-1",
+     "desc": "LED panel 2x2",
+     "qty": 100,
+     "rate": 868.99
+    },
+    {
+     "sku": "HX12-2",
+     "desc": "Corrugated box 5 ply",
+     "qty": 60,
+     "rate": 712.53
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90013",
+   "supplier_gstin": "29IFHFV5986D1Z3",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX13-1",
+     "desc": "Cotton yarn 40s",
+     "qty": 125,
+     "rate": 1415.95
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90014",
+   "supplier_gstin": "09KYWFZ2782P1Z4",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX14-1",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 20,
+     "rate": 1395.83
+    },
+    {
+     "sku": "HX14-2",
+     "desc": "Cotton yarn 40s",
+     "qty": 40,
+     "rate": 1092.09
+    },
+    {
+     "sku": "HX14-3",
+     "desc": "Citric acid",
+     "qty": 60,
+     "rate": 1119.58
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90015",
+   "supplier_gstin": "27RYMFA5719H1ZG",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX15-1",
+     "desc": "Jute bag 50kg",
+     "qty": 100,
+     "rate": 440.39
+    },
+    {
+     "sku": "HX15-2",
+     "desc": "LED panel 2x2",
+     "qty": 100,
+     "rate": 360.54
+    },
+    {
+     "sku": "HX15-3",
+     "desc": "Turmeric powder",
+     "qty": 40,
+     "rate": 140.62
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90016",
+   "supplier_gstin": "33VHEFU9112T1ZM",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX16-1",
+     "desc": "Corrugated box 5 ply",
+     "qty": 75,
+     "rate": 698.99
+    },
+    {
+     "sku": "HX16-2",
+     "desc": "Cotton yarn 40s",
+     "qty": 75,
+     "rate": 714.9
+    },
+    {
+     "sku": "HX16-3",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 75,
+     "rate": 774.54
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90017",
+   "supplier_gstin": "36FWMFH9345F1ZO",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX17-1",
+     "desc": "LED panel 2x2",
+     "qty": 15,
+     "rate": 879.39
+    },
+    {
+     "sku": "HX17-2",
+     "desc": "Copper wire 2.5 sq mm",
+     "qty": 37,
+     "rate": 971.06
+    },
+    {
+     "sku": "HX17-3",
+     "desc": "Turmeric powder",
+     "qty": 25,
+     "rate": 1412.4
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90018",
+   "supplier_gstin": "29KLWFY3507Z1ZK",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX18-1",
+     "desc": "Citric acid",
+     "qty": 125,
+     "rate": 815.18
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90019",
+   "supplier_gstin": "19MCZFT3609S1ZF",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "HX19-1",
+     "desc": "BOPP tape 48mm",
+     "qty": 150,
+     "rate": 988.99
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90020",
+   "supplier_gstin": "24MJTFS8862Z1ZL",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX20-1",
+     "desc": "Jute bag 50kg",
+     "qty": 10,
+     "rate": 1019.69
+    },
+    {
+     "sku": "HX20-2",
+     "desc": "Cotton yarn 40s",
+     "qty": 125,
+     "rate": 83.14
+    },
+    {
+     "sku": "HX20-3",
+     "desc": "LED panel 2x2",
+     "qty": 50,
+     "rate": 1559.75
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90021",
+   "supplier_gstin": "29KXWFC8746B1ZC",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX21-1",
+     "desc": "Corrugated box 5 ply",
+     "qty": 100,
+     "rate": 1594.13
+    },
+    {
+     "sku": "HX21-2",
+     "desc": "Basmati rice 25kg",
+     "qty": 20,
+     "rate": 321.22
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90022",
+   "supplier_gstin": "29AUOFH5927I1ZN",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "HX22-1",
+     "desc": "Copper wire 2.5 sq mm",
+     "qty": 75,
+     "rate": 1664.4
+    },
+    {
+     "sku": "HX22-2",
+     "desc": "Basmati rice 25kg",
+     "qty": 10,
+     "rate": 1203.13
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90023",
+   "supplier_gstin": "29UQAFC3869Z1ZR",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX23-1",
+     "desc": "SS304 sheet 1.5mm",
+     "qty": 30,
+     "rate": 674.82
+    },
+    {
+     "sku": "HX23-2",
+     "desc": "Jute bag 50kg",
+     "qty": 125,
+     "rate": 521.27
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90024",
+   "supplier_gstin": "09TIHFY2895U1ZR",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "HX24-1",
+     "desc": "Copper wire 2.5 sq mm",
+     "qty": 125,
+     "rate": 1050.43
+    },
+    {
+     "sku": "HX24-2",
+     "desc": "LED panel 2x2",
+     "qty": 20,
+     "rate": 756.48
+    }
+   ]
+  }
+ ],
+ "goods_receipts": [
+  {
+   "po_no": "PO-90001",
+   "lines": [
+    {
+     "sku": "HX01-1",
+     "qty": 5
+    },
+    {
+     "sku": "HX01-2",
+     "qty": 62
+    },
+    {
+     "sku": "HX01-3",
+     "qty": 37
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90002",
+   "lines": [
+    {
+     "sku": "HX02-1",
+     "qty": 37
+    },
+    {
+     "sku": "HX02-2",
+     "qty": 62
+    },
+    {
+     "sku": "HX02-3",
+     "qty": 5
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90003",
+   "lines": [
+    {
+     "sku": "HX03-1",
+     "qty": 60
+    },
+    {
+     "sku": "HX03-2",
+     "qty": 150
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90004",
+   "lines": [
+    {
+     "sku": "HX04-1",
+     "qty": 75
+    },
+    {
+     "sku": "HX04-2",
+     "qty": 20
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90005",
+   "lines": [
+    {
+     "sku": "HX05-1",
+     "qty": 48
+    },
+    {
+     "sku": "HX05-2",
+     "qty": 40
+    },
+    {
+     "sku": "HX05-3",
+     "qty": 40
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90006",
+   "lines": [
+    {
+     "sku": "HX06-1",
+     "qty": 37
+    },
+    {
+     "sku": "HX06-2",
+     "qty": 62
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90007",
+   "lines": [
+    {
+     "sku": "HX07-1",
+     "qty": 250
+    },
+    {
+     "sku": "HX07-2",
+     "qty": 20
+    },
+    {
+     "sku": "HX07-3",
+     "qty": 20
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90008",
+   "lines": [
+    {
+     "sku": "HX08-1",
+     "qty": 20
+    },
+    {
+     "sku": "HX08-2",
+     "qty": 250
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90009",
+   "lines": [
+    {
+     "sku": "HX09-1",
+     "qty": 60
+    },
+    {
+     "sku": "HX09-2",
+     "qty": 20
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90010",
+   "lines": [
+    {
+     "sku": "HX10-1",
+     "qty": 150
+    },
+    {
+     "sku": "HX10-2",
+     "qty": 20
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90011",
+   "lines": [
+    {
+     "sku": "HX11-1",
+     "qty": 60
+    },
+    {
+     "sku": "HX11-2",
+     "qty": 40
+    },
+    {
+     "sku": "HX11-3",
+     "qty": 100
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90012",
+   "lines": [
+    {
+     "sku": "HX12-1",
+     "qty": 80
+    },
+    {
+     "sku": "HX12-2",
+     "qty": 60
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90013",
+   "lines": [
+    {
+     "sku": "HX13-1",
+     "qty": 125
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90014",
+   "lines": [
+    {
+     "sku": "HX14-1",
+     "qty": 16
+    },
+    {
+     "sku": "HX14-2",
+     "qty": 40
+    },
+    {
+     "sku": "HX14-3",
+     "qty": 60
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90015",
+   "lines": [
+    {
+     "sku": "HX15-1",
+     "qty": 100
+    },
+    {
+     "sku": "HX15-2",
+     "qty": 100
+    },
+    {
+     "sku": "HX15-3",
+     "qty": 40
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90016",
+   "lines": [
+    {
+     "sku": "HX16-1",
+     "qty": 75
+    },
+    {
+     "sku": "HX16-2",
+     "qty": 75
+    },
+    {
+     "sku": "HX16-3",
+     "qty": 75
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90017",
+   "lines": [
+    {
+     "sku": "HX17-1",
+     "qty": 15
+    },
+    {
+     "sku": "HX17-2",
+     "qty": 37
+    },
+    {
+     "sku": "HX17-3",
+     "qty": 25
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90018",
+   "lines": [
+    {
+     "sku": "HX18-1",
+     "qty": 125
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90019",
+   "lines": [
+    {
+     "sku": "HX19-1",
+     "qty": 150
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90020",
+   "lines": [
+    {
+     "sku": "HX20-1",
+     "qty": 10
+    },
+    {
+     "sku": "HX20-2",
+     "qty": 125
+    },
+    {
+     "sku": "HX20-3",
+     "qty": 50
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90021",
+   "lines": [
+    {
+     "sku": "HX21-1",
+     "qty": 100
+    },
+    {
+     "sku": "HX21-2",
+     "qty": 20
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90022",
+   "lines": [
+    {
+     "sku": "HX22-1",
+     "qty": 75
+    },
+    {
+     "sku": "HX22-2",
+     "qty": 10
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90023",
+   "lines": [
+    {
+     "sku": "HX23-1",
+     "qty": 30
+    },
+    {
+     "sku": "HX23-2",
+     "qty": 125
+    }
+   ]
+  },
+  {
+   "po_no": "PO-90024",
+   "lines": [
+    {
+     "sku": "HX24-1",
+     "qty": 125
+    },
+    {
+     "sku": "HX24-2",
+     "qty": 20
+    }
+   ]
+  }
+ ],
+ "generated_by": {
+  "text": "gpt-6-sol",
+  "values_and_truth": "data/make_heldout.py"
+ }
+}

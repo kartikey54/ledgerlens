@@ -1,0 +1,28 @@
+Held-out Supplier 02
+GSTIN: 29VJMFA9116C1ZD
+TAX INVOICE                                      Page 1 of 2
+
+Invoice No.: HO/EN/401
+Invoice Date: 2026-12-02
+PO No.: PO-90002
+
+Bill To: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+
+Item Code   Description          Qty   Rate       Amount
+HX02-1      Basmati rice 25kg     37   1287.80    47648.60
+HX02-2      Jute bag 50kg         62   1408.51    87327.62
+
+
+Held-out Supplier 02
+GSTIN: 29VJMFA9116C1ZD
+TAX INVOICE                                      Page 2 of 2
+
+Invoice No.: HO/EN/401
+
+Item Code   Description          Qty   Rate       Amount
+HX02-3      Citric acid            5    792.27     3961.35
+
+Taxable Value                                     138937.57
+IGST @ 18%                                         25008.76
+Invoice Total                                     163946.33

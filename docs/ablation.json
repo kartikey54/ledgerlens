@@ -1,0 +1,35 @@
+{
+ "invoices": 500,
+ "measured_105b_reads": 84,
+ "rows": [
+  {
+   "setup": "Sarvam 105B reads every invoice",
+   "how": "estimated from 84 live 105B reads",
+   "inr_per_invoice": 0.0118,
+   "inr_per_month_5000": 58.9,
+   "avg_ms": 1833,
+   "p95_ms": 3290,
+   "field_accuracy": 0.9966
+  },
+  {
+   "setup": "Document AI on every page, then 105B",
+   "how": "estimated: the row above plus Rs 0.50 a page and about 5 s",
+   "inr_per_invoice": 0.5118,
+   "inr_per_month_5000": 2558.9,
+   "avg_ms": 6833,
+   "p95_ms": 8290,
+   "field_accuracy": 0.9966
+  },
+  {
+   "setup": "LedgerLens tiers",
+   "how": "measured on the live month (500 invoices)",
+   "inr_per_invoice": 0.0009,
+   "inr_per_month_5000": 4.69,
+   "avg_ms": 176,
+   "p95_ms": 1624,
+   "field_accuracy": 0.9997,
+   "llm_reads": 49
+  }
+ ],
+ "note": "Reading only. Checks, investigation and translation are the same in every setup."
+}

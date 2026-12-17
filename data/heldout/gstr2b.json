@@ -1,0 +1,170 @@
+[
+ {
+  "supplier_gstin": "29IHGFF6668S1ZO",
+  "invoice_no": "HO/EN/400",
+  "taxable_value": 110137.11,
+  "tax": 19824.68,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29VJMFA9116C1ZD",
+  "invoice_no": "HO/EN/401",
+  "taxable_value": 138937.57,
+  "tax": 25008.76,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29PNYFZ1580P1ZN",
+  "invoice_no": "HO/EN/402",
+  "taxable_value": 174768.6,
+  "tax": 8738.43,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "09PLPFG1841F1ZA",
+  "invoice_no": "HO/HI/403",
+  "taxable_value": 105602.15,
+  "tax": 12672.26,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "27AASFF1430B1ZR",
+  "invoice_no": "HO/MR/404",
+  "taxable_value": 152502.2,
+  "tax": 27450.4,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "33IXJFD9019N1ZK",
+  "invoice_no": "HO/TA/405",
+  "taxable_value": 100982.45,
+  "tax": 12117.89,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "36FOHFJ2663T1ZN",
+  "invoice_no": "HO/TE/406",
+  "taxable_value": 163256.0,
+  "tax": 8162.8,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29IRXFU2523R1ZV",
+  "invoice_no": "HO/KN/407",
+  "taxable_value": 62581.9,
+  "tax": 7509.83,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "19MNEFT7166K1ZH",
+  "invoice_no": "HO/BN/408",
+  "taxable_value": 26948.6,
+  "tax": 3233.83,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "24HZAFN2947Q1ZA",
+  "invoice_no": "HO/GU/409",
+  "taxable_value": 81035.3,
+  "tax": 14586.35,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29PSSFU9608D1Z4",
+  "invoice_no": "HO/EN/410",
+  "taxable_value": 185650.0,
+  "tax": 9282.5,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29EVNFX4070Y1ZE",
+  "invoice_no": "HO/EN/411",
+  "taxable_value": 129650.8,
+  "tax": 15558.1,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29IFHFV5986D1Z3",
+  "invoice_no": "HO/EN/412",
+  "taxable_value": 176993.75,
+  "tax": 8849.69,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "09KYWFZ2782P1Z4",
+  "invoice_no": "HO/HI/413",
+  "taxable_value": 138775.0,
+  "tax": 16653.0,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "27RYMFA5719H1ZG",
+  "invoice_no": "HO/MR/414",
+  "taxable_value": 88800.8,
+  "tax": 10656.1,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "33VHEFU9112T1ZM",
+  "invoice_no": "HO/TA/415",
+  "taxable_value": 164132.25,
+  "tax": 19695.86,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "36FWMFH9345F1ZO",
+  "invoice_no": "HO/TE/416",
+  "taxable_value": 84430.07,
+  "tax": 10131.61,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29KLWFY3507Z1ZK",
+  "invoice_no": "HO/KN/417",
+  "taxable_value": 101897.5,
+  "tax": 18341.55,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "19MCZFT3609S1ZF",
+  "invoice_no": "HO/BN/418",
+  "taxable_value": 148348.5,
+  "tax": 26702.73,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "24MJTFS8862Z1ZL",
+  "invoice_no": "HO/GU/419",
+  "taxable_value": 98576.9,
+  "tax": 11829.23,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29KXWFC8746B1ZC",
+  "invoice_no": "HO/EN/420",
+  "taxable_value": 176996.4,
+  "tax": 8849.82,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29AUOFH5927I1ZN",
+  "invoice_no": "HO/EN/421",
+  "taxable_value": 136861.3,
+  "tax": 6843.06,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "29UQAFC3869Z1ZR",
+  "invoice_no": "HO/EN/422",
+  "taxable_value": 85403.35,
+  "tax": 10248.4,
+  "period": "2026-12"
+ },
+ {
+  "supplier_gstin": "09TIHFY2895U1ZR",
+  "invoice_no": "HO/HI/423",
+  "taxable_value": 146433.35,
+  "tax": 17572.0,
+  "period": "2026-12"
+ }
+]

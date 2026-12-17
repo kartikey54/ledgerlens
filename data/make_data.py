@@ -1,4 +1,4 @@
-"""Generate the synthetic demo set: 15 invoices (English, Hindi, Tamil; text, scanned PDF
+"""Generate the synthetic demo set: 19 invoices (English, Hindi, Tamil; text, scanned PDF
 and phone photos). All companies and numbers are made up.
 
     python3 data/make_data.py          # text invoices, master data, ground truth
@@ -27,6 +27,7 @@ if SUP["E"][1] == make_gstin("24", "AAGFN8844K"):
 POS = [
     {"po_no": "PO-4410", "s": "A", "gst": 18, "lines": [("SKU-CB10", "Corrugated box 10in", 500, 18.50), ("SKU-TP48", "Packing tape 48mm", 200, 32.00)]},
     {"po_no": "PO-4411", "s": "A", "gst": 18, "lines": [("SKU-CB12", "Corrugated box 12in", 400, 24.00)]},
+    {"po_no": "PO-4413", "s": "A", "gst": 18, "lines": [("SKU-TP72", "Packing tape 72mm", 600, 41.00)]},
     {"po_no": "PO-4412", "s": "A", "gst": 18, "lines": [("SKU-CB16", "Corrugated box 16in", 300, 31.00), ("SKU-SW20", "Stretch wrap 20in", 40, 410.00)]},
     {"po_no": "PO-4420", "s": "B", "gst": 5, "lines": [("SKU-TUR1", "Turmeric powder 1kg", 300, 180.00)]},
     {"po_no": "PO-4421", "s": "B", "gst": 5, "lines": [("SKU-CHL1", "Chilli powder 1kg", 250, 210.00)]},
@@ -37,8 +38,11 @@ POS = [
     {"po_no": "PO-4440", "s": "D", "gst": 18, "lines": [("SKU-SS304", "SS304 sheet 2mm", 40, 5200.00)]},
     {"po_no": "PO-4441", "s": "D", "gst": 18, "lines": [("SKU-SSP25", "SS pipe 25mm", 150, 640.00)]},
     {"po_no": "PO-4442", "s": "D", "gst": 18, "lines": [("SKU-SSF50", "SS flange 50mm", 100, 850.00)]},
+    {"po_no": "PO-4443", "s": "D", "gst": 18, "lines": [("SKU-SSR12", "SS rod 12mm", 200, 310.00)]},
     {"po_no": "PO-4450", "s": "E", "gst": 12, "lines": [("SKU-LBL5", "Printed labels roll", 100, 95.00)]},
 ]
+# Micro and small suppliers (Udyam registered): must be paid within 45 days (s.43B(h)).
+MSME = {"B", "D"}
 # Goods receipts: what actually arrived at the warehouse.
 RECEIVED = {"PO-4431": {"SKU-GLV2": 70}}
 
@@ -50,7 +54,7 @@ def master():
                     "lines": [{"sku": s, "desc": d, "qty": q, "rate": r} for s, d, q, r in p["lines"]]})
         rec = RECEIVED.get(p["po_no"], {})
         grns.append({"po_no": p["po_no"], "lines": [{"sku": s, "qty": rec.get(s, q)} for s, _, q, _ in p["lines"]]})
-    sups = [{"name": n, "gstin": g, "language": lang} for n, g, lang in SUP.values()]
+    sups = [{"name": n, "gstin": g, "language": lang, "msme": k in MSME} for k, (n, g, lang) in SUP.items()]
     return {"buyer": "Example Foods Pvt Ltd", "buyer_gstin": BUYER, "suppliers": sups,
             "purchase_orders": pos, "goods_receipts": grns}
 
@@ -85,7 +89,15 @@ INVOICES = {
     "13-ganesh-scanned.pdf": inv("en-std", "A", "SGP/26-27/1236", "2026-11-18", "PO-4412", L("PO-4412"), 18),
     "14-agarwal-hindi-photo.jpg": inv("hi", "D", "ASW-2244", "2026-11-19", "PO-4442", L("PO-4442"), 18),
     "15-kaveri-tamil-photo.jpg": inv("ta", "B", "KST-0962", "2026-11-20", "PO-4423", L("PO-4423", **{"SKU-CUM1_rate": 455.00}), 5, fmt="indian"),
+    # the same PO and goods receipt as 06, billed again under a new invoice number
+    "16-deccan-rebill.txt": inv("en-b", "C", "DIS/7815", "2026-11-21", "PO-4430", L("PO-4430"), 18, fmt="rs"),
+    # one PO billed in two halves: legitimate split delivery, both should pass
+    "17-ganesh-part-1.txt": inv("en-std", "A", "SGP/26-27/1241", "2026-11-21", "PO-4413", L("PO-4413", **{"SKU-TP72_qty": 300}), 18),
+    "18-ganesh-part-2.txt": inv("en-std", "A", "SGP/26-27/1252", "2026-11-24", "PO-4413", L("PO-4413", **{"SKU-TP72_qty": 300}), 18),
+    # clean, but the supplier has not reported it in its GST return (not in GSTR-2B)
+    "19-agarwal-hindi-not-filed.txt": inv("hi", "D", "ASW-2259", "2026-11-25", "PO-4443", L("PO-4443"), 18),
 }
+NOT_FILED = {"19-agarwal-hindi-not-filed.txt"}
 
 EXPECTED = {
     "01-ganesh-clean.txt": ("auto_approve", "rules"),
@@ -103,6 +115,10 @@ EXPECTED = {
     "13-ganesh-scanned.pdf": ("auto_approve", "rules"),
     "14-agarwal-hindi-photo.jpg": ("auto_approve", "template"),
     "15-kaveri-tamil-photo.jpg": ("hold", "template"),
+    "16-deccan-rebill.txt": ("hold", "template"),
+    "17-ganesh-part-1.txt": ("auto_approve", "rules"),
+    "18-ganesh-part-2.txt": ("auto_approve", "rules"),
+    "19-agarwal-hindi-not-filed.txt": ("hold", "template"),
 }
 SCANS = [n for n in INVOICES if not n.endswith(".txt")]
 
@@ -135,6 +151,16 @@ if __name__ == "__main__":
         else:
             open(os.path.join(d, name), "w", encoding="utf-8").write(text)
     json.dump(master(), open(os.path.join(HERE, "master.json"), "w"), indent=1, ensure_ascii=False)
+    # GSTR-2B: what suppliers reported against our GSTIN (one invoice missing on purpose)
+    seen2b, gstr2b = set(), []
+    for name, (text, truth) in INVOICES.items():
+        k = (truth["supplier_gstin"], truth["invoice_no"])
+        if name in NOT_FILED or k in seen2b:
+            continue
+        seen2b.add(k)
+        gstr2b.append({"supplier_gstin": k[0], "invoice_no": k[1], "taxable_value": truth["taxable_value"],
+                       "tax": truth["tax"], "period": "2026-11"})
+    json.dump(gstr2b, open(os.path.join(HERE, "gstr2b.json"), "w"), indent=1, ensure_ascii=False)
     json.dump(EXPECTED, open(os.path.join(HERE, "expected.json"), "w"), indent=1)
     json.dump(fields, open(os.path.join(HERE, "fields.json"), "w"), indent=1, ensure_ascii=False)
     # the AP mailbox knows which supplier sent each scan

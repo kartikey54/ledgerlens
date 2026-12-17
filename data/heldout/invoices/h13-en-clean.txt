@@ -1,0 +1,17 @@
+GST TAX INVOICE
+
+Supplier: Held-out Supplier 13
+Supplier GSTIN: 29IFHFV5986D1Z3
+Buyer: Example Foods Pvt Ltd
+Buyer GSTIN: 27AABCE1234F1Z5
+
+Invoice No: HO/EN/412
+Invoice Date: 2026-12-13
+PO No: PO-90013
+
+Sr | Item code | Description     | HSN | Qty | Unit | Rate    | Amount
+1  | HX13-1    | Cotton yarn 40s |     | 125 |      | 1415.95 | 176993.75
+
+Taxable Value: 176993.75
+IGST (5%): 8849.69
+Invoice Total: 185843.44

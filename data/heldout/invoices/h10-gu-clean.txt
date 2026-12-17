@@ -1,0 +1,19 @@
+જીએસટી કર બીજક / GST Tax Invoice
+
+પુરવઠાકર્તા / Supplier: Held-out Supplier 10
+પુરવઠાકર્તાનો GSTIN / Supplier GSTIN: 24HZAFN2947Q1ZA
+ખરીદદાર / Buyer: Example Foods Pvt Ltd
+ખરીદદારનો GSTIN / Buyer GSTIN: 27AABCE1234F1Z5
+
+બીજક સંખ્યા / Invoice No: HO/GU/409
+બીજક તારીખ / Invoice Date: 2026-12-10
+ખરીદી ઓર્ડર સંખ્યા / PO No: PO-90010
+
+વસ્તુ કોડ / Item Code | વર્ણન / Description | જથ્થો / Qty | દર / Rate | રકમ / Amount
+HX10-1 | SS304 sheet 1.5mm | 150 | 430.21 | 64531.50
+HX10-2 | Copper wire 2.5 sq mm | 20 | 825.19 | 16503.80
+
+કરપાત્ર મૂલ્ય / Taxable Value: 81035.30
+જીએસટી દર / GST Rate: 18%
+સંકલિત જીએસટી / IGST: 14586.35
+બીજકની કુલ રકમ / Invoice Total: 95621.65
