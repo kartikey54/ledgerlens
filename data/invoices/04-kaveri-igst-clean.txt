@@ -1,0 +1,12 @@
+TAX INVOICE
+Supplier: Kaveri Spice Traders
+Supplier GSTIN: 33AAPFK7310Q1ZU
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: KST-0931
+Invoice Date: 2026-11-05
+PO No: PO-4420
+Items:
+SKU-TUR1 | Turmeric powder 1kg | 300 | 180.00
+Taxable Value: 54000.00
+IGST @5%: 2700.00
+Total: 56700.00

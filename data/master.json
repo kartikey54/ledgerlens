@@ -1,0 +1,226 @@
+{
+ "buyer": "Example Foods Pvt Ltd",
+ "buyer_gstin": "27AABCE1234F1Z5",
+ "purchase_orders": [
+  {
+   "po_no": "PO-4410",
+   "supplier_gstin": "27AAKCS4821M1ZW",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-CB10",
+     "desc": "Corrugated box 10in",
+     "qty": 500,
+     "rate": 18.5
+    },
+    {
+     "sku": "SKU-TP48",
+     "desc": "Packing tape 48mm",
+     "qty": 200,
+     "rate": 32.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4411",
+   "supplier_gstin": "27AAKCS4821M1ZW",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-CB12",
+     "desc": "Corrugated box 12in",
+     "qty": 400,
+     "rate": 24.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4420",
+   "supplier_gstin": "33AAPFK7310Q1ZU",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "SKU-TUR1",
+     "desc": "Turmeric powder 1kg",
+     "qty": 300,
+     "rate": 180.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4421",
+   "supplier_gstin": "33AAPFK7310Q1ZU",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "SKU-CHL1",
+     "desc": "Chilli powder 1kg",
+     "qty": 250,
+     "rate": 210.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4430",
+   "supplier_gstin": "29AAHCD2093L1Z8",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-BRG6",
+     "desc": "Bearing 6204",
+     "qty": 120,
+     "rate": 145.0
+    },
+    {
+     "sku": "SKU-BLT8",
+     "desc": "V-belt B48",
+     "qty": 60,
+     "rate": 310.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4431",
+   "supplier_gstin": "29AAHCD2093L1Z8",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-GLV2",
+     "desc": "Nitrile gloves box",
+     "qty": 80,
+     "rate": 260.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4440",
+   "supplier_gstin": "09AAJFA5561R1ZQ",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-SS304",
+     "desc": "SS304 sheet 2mm",
+     "qty": 40,
+     "rate": 5200.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4441",
+   "supplier_gstin": "09AAJFA5561R1ZQ",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-SSP25",
+     "desc": "SS pipe 25mm",
+     "qty": 150,
+     "rate": 640.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4450",
+   "supplier_gstin": "24AAGFN8844K1Z0",
+   "gst_rate_pct": 12,
+   "lines": [
+    {
+     "sku": "SKU-LBL5",
+     "desc": "Printed labels roll",
+     "qty": 100,
+     "rate": 95.0
+    }
+   ]
+  }
+ ],
+ "goods_receipts": [
+  {
+   "po_no": "PO-4410",
+   "lines": [
+    {
+     "sku": "SKU-CB10",
+     "qty": 500
+    },
+    {
+     "sku": "SKU-TP48",
+     "qty": 200
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4411",
+   "lines": [
+    {
+     "sku": "SKU-CB12",
+     "qty": 400
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4420",
+   "lines": [
+    {
+     "sku": "SKU-TUR1",
+     "qty": 300
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4421",
+   "lines": [
+    {
+     "sku": "SKU-CHL1",
+     "qty": 250
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4430",
+   "lines": [
+    {
+     "sku": "SKU-BRG6",
+     "qty": 120
+    },
+    {
+     "sku": "SKU-BLT8",
+     "qty": 60
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4431",
+   "lines": [
+    {
+     "sku": "SKU-GLV2",
+     "qty": 70
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4440",
+   "lines": [
+    {
+     "sku": "SKU-SS304",
+     "qty": 40
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4441",
+   "lines": [
+    {
+     "sku": "SKU-SSP25",
+     "qty": 150
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4450",
+   "lines": [
+    {
+     "sku": "SKU-LBL5",
+     "qty": 100
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+DECCAN INDUSTRIAL SUPPLIES  |  Peenya Industrial Area
+Vendor: Deccan Industrial Supplies
+GST No.: 29AAHCD2093L1Z8
+Billed to GST: 27AABCE1234F1Z5
+Bill #: DIS/7781
+Dated: 2026-11-06
+Your order ref: PO-4430
+----
+SKU-BRG6 | Bearing 6204 | 120 | 145.00
+SKU-BLT8 | V-belt B48 | 60 | 310.00
+----
+Sub Total: 36000.00
+Integrated Tax @18%: 6480.00
+Grand Total: Rs. 42480.00
+Thank you for your business

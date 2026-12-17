@@ -1,0 +1,12 @@
+TAX INVOICE
+Supplier: Navrang Labels
+Supplier GSTIN: 24AAGFN8844K1Z0
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: NL-118
+Invoice Date: 2026-11-08
+PO No: PO-4450
+Items:
+SKU-LBL5 | Printed labels roll | 100 | 95.00
+Taxable Value: 9500.00
+IGST @12%: 1140.00
+Total: 10640.00

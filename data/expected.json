@@ -1,0 +1,46 @@
+{
+ "01-ganesh-clean.txt": [
+  "auto_approve",
+  "rules"
+ ],
+ "02-ganesh-price-drift.txt": [
+  "hold",
+  "rules"
+ ],
+ "03-ganesh-duplicate.txt": [
+  "reject",
+  "rules"
+ ],
+ "04-kaveri-igst-clean.txt": [
+  "auto_approve",
+  "rules"
+ ],
+ "05-kaveri-wrong-tax-type.txt": [
+  "hold",
+  "rules"
+ ],
+ "06-deccan-new-layout.txt": [
+  "auto_approve",
+  "sarvam-105b"
+ ],
+ "07-deccan-short-receipt.txt": [
+  "hold",
+  "template"
+ ],
+ "08-agarwal-hindi-high-value.txt": [
+  "needs_approval",
+  "sarvam-105b"
+ ],
+ "09-agarwal-hindi-total-error.txt": [
+  "hold",
+  "template"
+ ],
+ "10-navrang-bad-gstin.txt": [
+  "hold",
+  "rules"
+ ],
+ "11-ganesh-no-po.txt": [
+  "human_review",
+  "sarvam-105b"
+ ]
+}

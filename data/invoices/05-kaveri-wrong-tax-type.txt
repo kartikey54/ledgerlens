@@ -1,0 +1,13 @@
+TAX INVOICE
+Supplier: Kaveri Spice Traders
+Supplier GSTIN: 33AAPFK7310Q1ZU
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: KST-0948
+Invoice Date: 2026-11-12
+PO No: PO-4421
+Items:
+SKU-CHL1 | Chilli powder 1kg | 250 | 210.00
+Taxable Value: 52500.00
+CGST @2.5%: 1312.50
+SGST @2.5%: 1312.50
+Total: 55125.00

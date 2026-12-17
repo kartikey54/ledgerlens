@@ -1,0 +1,299 @@
+{
+ "mode": "live",
+ "audit_head": "b4c9db8fc30e00f125ed03cc7019718f0bb9d808b00cf4e5a1a48229987c3836",
+ "accuracy": {
+  "decisions_correct": 11,
+  "decisions_total": 11,
+  "error_rate": 0.0
+ },
+ "latency_by_tier": {
+  "rules": {
+   "n": 6,
+   "avg_ms": 0,
+   "max_ms": 0
+  },
+  "sarvam-105b": {
+   "n": 3,
+   "avg_ms": 1945,
+   "max_ms": 2708
+  },
+  "template": {
+   "n": 2,
+   "avg_ms": 1058,
+   "max_ms": 2116
+  }
+ },
+ "measured_run_ai_inr": 0.4084,
+ "rows": [
+  {
+   "file": "01-ganesh-clean.txt",
+   "invoice_no": "SGP/26-27/1187",
+   "supplier": "Shree Ganesh Packaging Pvt Ltd",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 18467.0,
+   "issues": [],
+   "action": "auto_approve",
+   "reason": "clean three-way match",
+   "vendor_note": null,
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "02-ganesh-price-drift.txt",
+   "invoice_no": "SGP/26-27/1203",
+   "supplier": "Shree Ganesh Packaging Pvt Ltd",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 12460.8,
+   "issues": [
+    "SKU-CB12 billed at 26.40, PO rate 24.00 (+10.0%)"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "Dear Shree Ganesh Packaging Pvt Ltd, invoice SGP/26-27/1203 against PO-4411 is on hold. Please send a corrected invoice or a credit note for: SKU-CB12 billed at 26.40, PO rate 24.00 (+10.0%).",
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "03-ganesh-duplicate.txt",
+   "invoice_no": "SGP/26-27/1187",
+   "supplier": "Shree Ganesh Packaging Pvt Ltd",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 18467.0,
+   "issues": [
+    "duplicate of invoice SGP/26-27/1187 already processed"
+   ],
+   "action": "reject",
+   "reason": "duplicate invoice",
+   "vendor_note": null,
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "04-kaveri-igst-clean.txt",
+   "invoice_no": "KST-0931",
+   "supplier": "Kaveri Spice Traders",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 56700.0,
+   "issues": [],
+   "action": "auto_approve",
+   "reason": "clean three-way match",
+   "vendor_note": null,
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "05-kaveri-wrong-tax-type.txt",
+   "invoice_no": "KST-0948",
+   "supplier": "Kaveri Spice Traders",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 55125.0,
+   "issues": [
+    "inter-state supply billed as CGST+SGST; should be IGST"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "Dear Kaveri Spice Traders, invoice KST-0948 against PO-4421 is on hold. Please send a corrected invoice or a credit note for: inter-state supply billed as CGST+SGST; should be IGST.",
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "06-deccan-new-layout.txt",
+   "invoice_no": "DIS/7781",
+   "supplier": "Deccan Industrial Supplies",
+   "language": "en-IN",
+   "tier": "sarvam-105b",
+   "confidence": 1.0,
+   "total": 42480.0,
+   "issues": [],
+   "action": "auto_approve",
+   "reason": "clean three-way match",
+   "vendor_note": null,
+   "ai_inr": 0.00755,
+   "ai_calls": 1,
+   "estimated": false,
+   "ms": 2708
+  },
+  {
+   "file": "07-deccan-short-receipt.txt",
+   "invoice_no": "DIS/7802",
+   "supplier": "Deccan Industrial Supplies",
+   "language": "en-IN",
+   "tier": "template",
+   "confidence": 1.0,
+   "total": 24544.0,
+   "issues": [
+    "SKU-GLV2 billed qty 80, received 70"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "Dear Deccan Industrial Supplies, invoice DIS/7802 against PO-4431 is on hold. Please send a corrected invoice or a credit note for: SKU-GLV2 billed qty 80, received 70.",
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "08-agarwal-hindi-high-value.txt",
+   "invoice_no": "ASW-2211",
+   "supplier": "अग्रवाल स्टील वर्क्स",
+   "language": "hi-IN",
+   "tier": "sarvam-105b",
+   "confidence": 1.0,
+   "total": 245440.0,
+   "issues": [],
+   "action": "needs_approval",
+   "reason": "clean, but above auto-approve limit",
+   "vendor_note": null,
+   "ai_inr": 0.00638,
+   "ai_calls": 1,
+   "estimated": false,
+   "ms": 1507
+  },
+  {
+   "file": "09-agarwal-hindi-total-error.txt",
+   "invoice_no": "ASW-2230",
+   "supplier": "अग्रवाल स्टील वर्क्स",
+   "language": "hi-IN",
+   "tier": "template",
+   "confidence": 1.0,
+   "total": 114180.0,
+   "issues": [
+    "invoice total 114180.00 does not add up (taxable + tax = 113280.00)"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "प्रिय अग्रवाल स्टील वर्क्स, पी.ओ.-4441 के लिए ए.एस.डब्ल्यू.-2230 का चालान रोक दिया गया है। कृपया सुधारित चालान या क्रेडिट नोट भेजेंः चालान कुल 114180.00 नहीं जुड़ता (कर योग्य + कर = 113280.00)।",
+   "ai_inr": 0.388,
+   "ai_calls": 1,
+   "estimated": false,
+   "ms": 2116
+  },
+  {
+   "file": "10-navrang-bad-gstin.txt",
+   "invoice_no": "NL-118",
+   "supplier": "Navrang Labels",
+   "language": "en-IN",
+   "tier": "rules",
+   "confidence": 1.0,
+   "total": 10640.0,
+   "issues": [
+    "supplier GSTIN check digit does not match"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "Dear Navrang Labels, invoice NL-118 against PO-4450 is on hold. Please send a corrected invoice or a credit note for: supplier GSTIN check digit does not match.",
+   "ai_inr": 0,
+   "ai_calls": 0,
+   "estimated": false,
+   "ms": 0
+  },
+  {
+   "file": "11-ganesh-no-po.txt",
+   "invoice_no": "SGP/26-27/1219",
+   "supplier": "Shree Ganesh Packaging Pvt Ltd",
+   "language": "en-IN",
+   "tier": "sarvam-105b",
+   "confidence": 0.86,
+   "total": 11328.0,
+   "issues": [
+    "PO number missing on invoice"
+   ],
+   "action": "human_review",
+   "reason": "extraction confidence 86%",
+   "vendor_note": null,
+   "ai_inr": 0.00646,
+   "ai_calls": 1,
+   "estimated": false,
+   "ms": 1622
+  }
+ ],
+ "roi": {
+  "assumptions": {
+   "invoices_per_month": 5000,
+   "manual_minutes_per_invoice": 12.0,
+   "clerk_cost_inr_per_month": 40000.0,
+   "clerk_hours_per_month": 176.0,
+   "exception_rate": 0.2,
+   "approval_rate": 0.1,
+   "exception_minutes": 10.0,
+   "approval_minutes": 2.0,
+   "price_inr_per_invoice": 6.0,
+   "scanned_share": 0.3,
+   "pages_per_scanned_invoice": 1.5,
+   "non_english_exception_share": 0.3
+  },
+  "invoices_in_run": 11,
+  "run_exception_share": 0.636,
+  "run_approval_share": 0.091,
+  "measured_llm_inr_per_call": 0.0068,
+  "measured_translate_inr_per_note": 0.388,
+  "projected_doc_ai_inr_per_invoice": 0.225,
+  "ai_inr_per_invoice_if_every_invoice_used_llm": 0.2551,
+  "break_even_exception_rate": 1.01,
+  "ai_share_of_price_pct": 4.2,
+  "auto_share": 0.273,
+  "ai_inr_per_invoice": 0.2501,
+  "human_inr_per_invoice_with_agent": 8.33,
+  "manual_inr_per_invoice": 45.45,
+  "cost_with_agent_inr_per_invoice": 8.58,
+  "monthly_manual_inr": 227273,
+  "monthly_with_agent_inr": 72917,
+  "monthly_saving_inr": 154355,
+  "hours_freed_per_month": 817
+ },
+ "calls": [
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "prompt_tokens": 306,
+   "completion_tokens": 292,
+   "cached_tokens": 288,
+   "inr": 0.007552,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "prompt_tokens": 289,
+   "completion_tokens": 252,
+   "cached_tokens": 288,
+   "inr": 0.006382,
+   "estimated": false
+  },
+  {
+   "api": "translate",
+   "chars": 194,
+   "inr": 0.388,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "prompt_tokens": 271,
+   "completion_tokens": 250,
+   "cached_tokens": 256,
+   "inr": 0.006464,
+   "estimated": false
+  }
+ ]
+}
