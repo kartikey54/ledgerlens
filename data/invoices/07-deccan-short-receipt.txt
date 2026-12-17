@@ -1,4 +1,5 @@
 DECCAN INDUSTRIAL SUPPLIES  |  Peenya Industrial Area
+INVOICE
 Vendor: Deccan Industrial Supplies
 GST No.: 29AAHCD2093L1Z8
 Billed to GST: 27AABCE1234F1Z5
@@ -8,7 +9,7 @@ Your order ref: PO-4431
 ----
 SKU-GLV2 | Nitrile gloves box | 80 | 260.00
 ----
-Sub Total: 20800.00
-Integrated Tax @18%: 3744.00
+Sub Total: Rs. 20800.00
+Integrated Tax @18%: Rs. 3744.00
 Grand Total: Rs. 24544.00
 Thank you for your business

@@ -1,72 +1,191 @@
 {
  "mode": "live",
- "audit_head": "b4c9db8fc30e00f125ed03cc7019718f0bb9d808b00cf4e5a1a48229987c3836",
+ "learning_curve": null,
+ "audit_head": "64d9eee5a6cea1f884a3957f0e780db15eedf9ce3e61693b22b7e485746761b4",
  "accuracy": {
-  "decisions_correct": 11,
-  "decisions_total": 11,
-  "error_rate": 0.0
+  "decisions_correct": 15,
+  "decisions_total": 15,
+  "error_rate": 0.0,
+  "wrong": [],
+  "by_expected_action": {
+   "auto_approve": {
+    "correct": 5,
+    "total": 5
+   },
+   "hold": {
+    "correct": 7,
+    "total": 7
+   },
+   "reject": {
+    "correct": 1,
+    "total": 1
+   },
+   "needs_approval": {
+    "correct": 1,
+    "total": 1
+   },
+   "human_review": {
+    "correct": 1,
+    "total": 1
+   }
+  },
+  "fields_correct": 105,
+  "fields_total": 105,
+  "fields_by_source": {
+   "text": {
+    "correct": 84,
+    "total": 84
+   },
+   "scan": {
+    "correct": 21,
+    "total": 21
+   }
+  }
  },
  "latency_by_tier": {
   "rules": {
-   "n": 6,
+   "n": 7,
    "avg_ms": 0,
+   "p95_ms": 0,
    "max_ms": 0
   },
   "sarvam-105b": {
-   "n": 3,
-   "avg_ms": 1945,
-   "max_ms": 2708
+   "n": 4,
+   "avg_ms": 1591,
+   "p95_ms": 1686,
+   "max_ms": 1686
   },
   "template": {
-   "n": 2,
-   "avg_ms": 1058,
-   "max_ms": 2116
+   "n": 4,
+   "avg_ms": 0,
+   "p95_ms": 0,
+   "max_ms": 0
+  },
+  "step:doc": {
+   "n": 3,
+   "avg_ms": 5389,
+   "p95_ms": 5693,
+   "max_ms": 5693
+  },
+  "step:agent": {
+   "n": 8,
+   "avg_ms": 8054,
+   "p95_ms": 11856,
+   "max_ms": 11856
+  },
+  "step:translate": {
+   "n": 5,
+   "avg_ms": 2070,
+   "p95_ms": 2163,
+   "max_ms": 2163
   }
  },
- "measured_run_ai_inr": 0.4084,
+ "cost_by_step": {
+  "investigate": 0.52014,
+  "translate": 1.864,
+  "extract": 0.02655,
+  "doc-parse": 1.5
+ },
+ "measured_run_ai_inr": 3.9107,
  "rows": [
   {
    "file": "01-ganesh-clean.txt",
+   "source": "text",
    "invoice_no": "SGP/26-27/1187",
    "supplier": "Shree Ganesh Packaging Pvt Ltd",
    "language": "en-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 18467.0,
    "issues": [],
    "action": "auto_approve",
    "reason": "clean three-way match",
    "vendor_note": null,
+   "finding": null,
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "27AAKCS4821M1ZW",
+    "invoice_no": "SGP/26-27/1187",
+    "po_no": "PO-4410",
+    "taxable_value": 15650.0,
+    "tax": 2817.0,
+    "total": 18467.0,
+    "n_items": 2
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
    "ai_inr": 0,
    "ai_calls": 0,
+   "ai_by_api": {},
    "estimated": false,
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "02-ganesh-price-drift.txt",
+   "source": "text",
    "invoice_no": "SGP/26-27/1203",
    "supplier": "Shree Ganesh Packaging Pvt Ltd",
    "language": "en-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 12460.8,
    "issues": [
-    "SKU-CB12 billed at 26.40, PO rate 24.00 (+10.0%)"
+    "SKU-CB12 billed at 26.40, purchase order rate 24.00 (+10.0%)"
    ],
    "action": "hold",
    "reason": "exception: vendor query drafted",
-   "vendor_note": "Dear Shree Ganesh Packaging Pvt Ltd, invoice SGP/26-27/1203 against PO-4411 is on hold. Please send a corrected invoice or a credit note for: SKU-CB12 billed at 26.40, PO rate 24.00 (+10.0%).",
-   "ai_inr": 0,
-   "ai_calls": 0,
+   "vendor_note": "Dear Shree Ganesh Packaging Pvt Ltd, invoice SGP/26-27/1203 against purchase order PO-4411 is on hold. Please send a corrected invoice or a credit note for: SKU-CB12 billed at 26.40, purchase order rate 24.00 (+10.0%).",
+   "finding": {
+    "summary": "Invoice SGP/26-27/1203 bills SKU-CB12 at 26.40 for 400 units, but PO-4411 records the same SKU at 24.00 for 400 units.",
+    "cause": "Invoice rate exceeds PO rate by 10%",
+    "suggested_action": "ask_supplier_for_corrected_invoice",
+    "suggested_po": "PO-4411",
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt"
+    ],
+    "inr": 0.06202,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "27AAKCS4821M1ZW",
+    "invoice_no": "SGP/26-27/1203",
+    "po_no": "PO-4411",
+    "taxable_value": 10560.0,
+    "tax": 1900.8,
+    "total": 12460.8,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 6931,
+   "translate_ms": 0,
+   "ai_inr": 0.06202,
+   "ai_calls": 2,
+   "ai_by_api": {
+    "investigate": 0.06202
+   },
    "estimated": false,
-   "ms": 0
+   "ms": 6932
   },
   {
    "file": "03-ganesh-duplicate.txt",
+   "source": "text",
    "invoice_no": "SGP/26-27/1187",
    "supplier": "Shree Ganesh Packaging Pvt Ltd",
    "language": "en-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 18467.0,
    "issues": [
@@ -75,34 +194,74 @@
    "action": "reject",
    "reason": "duplicate invoice",
    "vendor_note": null,
+   "finding": null,
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "27AAKCS4821M1ZW",
+    "invoice_no": "SGP/26-27/1187",
+    "po_no": "PO-4410",
+    "taxable_value": 15650.0,
+    "tax": 2817.0,
+    "total": 18467.0,
+    "n_items": 2
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
    "ai_inr": 0,
    "ai_calls": 0,
+   "ai_by_api": {},
    "estimated": false,
    "ms": 0
   },
   {
    "file": "04-kaveri-igst-clean.txt",
+   "source": "text",
    "invoice_no": "KST-0931",
    "supplier": "Kaveri Spice Traders",
-   "language": "en-IN",
+   "language": "ta-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 56700.0,
    "issues": [],
    "action": "auto_approve",
    "reason": "clean three-way match",
    "vendor_note": null,
+   "finding": null,
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "33AAPFK7310Q1ZU",
+    "invoice_no": "KST-0931",
+    "po_no": "PO-4420",
+    "taxable_value": 54000.0,
+    "tax": 2700.0,
+    "total": 56700.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
    "ai_inr": 0,
    "ai_calls": 0,
+   "ai_by_api": {},
    "estimated": false,
    "ms": 0
   },
   {
    "file": "05-kaveri-wrong-tax-type.txt",
+   "source": "text",
    "invoice_no": "KST-0948",
    "supplier": "Kaveri Spice Traders",
-   "language": "en-IN",
+   "language": "ta-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 55125.0,
    "issues": [
@@ -110,71 +269,187 @@
    ],
    "action": "hold",
    "reason": "exception: vendor query drafted",
-   "vendor_note": "Dear Kaveri Spice Traders, invoice KST-0948 against PO-4421 is on hold. Please send a corrected invoice or a credit note for: inter-state supply billed as CGST+SGST; should be IGST.",
-   "ai_inr": 0,
-   "ai_calls": 0,
+   "vendor_note": "அன்புள்ள Kaveri Spice Traders, கொள்முதல் ஆணை PO-4421க்கு எதிராக உள்ள விலைப்பட்டியல் KST-0948 நிறுத்தி வைக்கப்பட்டுள்ளது. தயவுசெய்து திருத்தப்பட்ட விலைப்பட்டியல் அல்லது வரவுக்கான குறிப்பை அனுப்பவும்: மாநிலங்களுக்கு இடையேயான வழங்கலுக்கான கட்டணம் CGST+SGST என பில் செய்யப்பட்டுள்ளது; அது IGST ஆக இருக்க வேண்டும்.",
+   "finding": {
+    "summary": "Invoice KST-0948 for PO-4421 lists SKU-CHL1 with quantity 250.0 and rate 210.0 and a taxable value of 52500.0, with CGST 1312.5 and SGST 1312.5. The supplier GSTIN 33AAPFK7310Q1ZU is registered in Tamil Nadu while the buyer is in Maharashtra, so this is an inter-state supply that must be billed as IGST.",
+    "cause": "Inter-state supply incorrectly billed as CGST+SGST",
+    "suggested_action": "ask_supplier_for_corrected_invoice",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt",
+     "expected_tax",
+     "validate_gstin"
+    ],
+    "inr": 0.07771,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "33AAPFK7310Q1ZU",
+    "invoice_no": "KST-0948",
+    "po_no": "PO-4421",
+    "taxable_value": 52500.0,
+    "tax": 2625.0,
+    "total": 55125.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 8985,
+   "translate_ms": 2052,
+   "ai_inr": 0.42971,
+   "ai_calls": 3,
+   "ai_by_api": {
+    "investigate": 0.07771,
+    "translate": 0.352
+   },
    "estimated": false,
-   "ms": 0
+   "ms": 11038
   },
   {
    "file": "06-deccan-new-layout.txt",
+   "source": "text",
    "invoice_no": "DIS/7781",
    "supplier": "Deccan Industrial Supplies",
    "language": "en-IN",
    "tier": "sarvam-105b",
+   "llm_attempts": 1,
    "confidence": 1.0,
    "total": 42480.0,
    "issues": [],
    "action": "auto_approve",
    "reason": "clean three-way match",
    "vendor_note": null,
-   "ai_inr": 0.00755,
+   "finding": null,
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 1686,
+   "fields": {
+    "supplier_gstin": "29AAHCD2093L1Z8",
+    "invoice_no": "DIS/7781",
+    "po_no": "PO-4430",
+    "taxable_value": 36000.0,
+    "tax": 6480.0,
+    "total": 42480.0,
+    "n_items": 2
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
+   "ai_inr": 0.00766,
    "ai_calls": 1,
+   "ai_by_api": {
+    "extract": 0.00766
+   },
    "estimated": false,
-   "ms": 2708
+   "ms": 1686
   },
   {
    "file": "07-deccan-short-receipt.txt",
+   "source": "text",
    "invoice_no": "DIS/7802",
    "supplier": "Deccan Industrial Supplies",
    "language": "en-IN",
    "tier": "template",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 24544.0,
    "issues": [
-    "SKU-GLV2 billed qty 80, received 70"
+    "SKU-GLV2 billed quantity 80, received quantity 70"
    ],
    "action": "hold",
    "reason": "exception: vendor query drafted",
-   "vendor_note": "Dear Deccan Industrial Supplies, invoice DIS/7802 against PO-4431 is on hold. Please send a corrected invoice or a credit note for: SKU-GLV2 billed qty 80, received 70.",
-   "ai_inr": 0,
-   "ai_calls": 0,
+   "vendor_note": "Dear Deccan Industrial Supplies, invoice DIS/7802 against purchase order PO-4431 is on hold. Please send a corrected invoice or a credit note for: SKU-GLV2 billed quantity 80, received quantity 70.",
+   "finding": {
+    "summary": "Invoice DIS/7802 for PO-4431 bills 80 units of SKU-GLV2 at rate 260 for a taxable value of 20800.0, but the goods receipt records only 70 units received. The IGST of 3744.0 and total of 24544.0 are correct per the PO.",
+    "cause": "Billed quantity 80 exceeds received quantity 70",
+    "suggested_action": "ask_supplier_for_credit_note",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt",
+     "expected_tax"
+    ],
+    "inr": 0.07844,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "29AAHCD2093L1Z8",
+    "invoice_no": "DIS/7802",
+    "po_no": "PO-4431",
+    "taxable_value": 20800.0,
+    "tax": 3744.0,
+    "total": 24544.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 11856,
+   "translate_ms": 0,
+   "ai_inr": 0.07844,
+   "ai_calls": 3,
+   "ai_by_api": {
+    "investigate": 0.07844
+   },
    "estimated": false,
-   "ms": 0
+   "ms": 11857
   },
   {
    "file": "08-agarwal-hindi-high-value.txt",
+   "source": "text",
    "invoice_no": "ASW-2211",
    "supplier": "अग्रवाल स्टील वर्क्स",
    "language": "hi-IN",
    "tier": "sarvam-105b",
+   "llm_attempts": 1,
    "confidence": 1.0,
    "total": 245440.0,
    "issues": [],
    "action": "needs_approval",
    "reason": "clean, but above auto-approve limit",
    "vendor_note": null,
-   "ai_inr": 0.00638,
+   "finding": null,
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 1616,
+   "fields": {
+    "supplier_gstin": "09AAJFA5561R1ZQ",
+    "invoice_no": "ASW-2211",
+    "po_no": "PO-4440",
+    "taxable_value": 208000.0,
+    "tax": 37440.0,
+    "total": 245440.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
+   "ai_inr": 0.00624,
    "ai_calls": 1,
+   "ai_by_api": {
+    "extract": 0.00624
+   },
    "estimated": false,
-   "ms": 1507
+   "ms": 1617
   },
   {
    "file": "09-agarwal-hindi-total-error.txt",
+   "source": "text",
    "invoice_no": "ASW-2230",
    "supplier": "अग्रवाल स्टील वर्क्स",
    "language": "hi-IN",
    "tier": "template",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 114180.0,
    "issues": [
@@ -182,18 +457,55 @@
    ],
    "action": "hold",
    "reason": "exception: vendor query drafted",
-   "vendor_note": "प्रिय अग्रवाल स्टील वर्क्स, पी.ओ.-4441 के लिए ए.एस.डब्ल्यू.-2230 का चालान रोक दिया गया है। कृपया सुधारित चालान या क्रेडिट नोट भेजेंः चालान कुल 114180.00 नहीं जुड़ता (कर योग्य + कर = 113280.00)।",
-   "ai_inr": 0.388,
-   "ai_calls": 1,
+   "vendor_note": "प्रिय अग्रवाल स्टील वर्क्स, खरीद आदेश PO-4441 के विरुद्ध चालान ASW-2230 रुका हुआ है। कृपया एक सुधारा हुआ चालान या क्रेडिट नोट भेजें: चालान का कुल योग 114180.00 मेल नहीं खाता (कर योग्य + कर = 113280.00)।",
+   "finding": {
+    "summary": "The invoice total of 114,180.00 does not add up because taxable value 96,000.00 plus IGST 17,280.00 equals 113,280.00 per the failed check.",
+    "cause": "invoice total does not match taxable value plus tax",
+    "suggested_action": "ask_supplier_for_corrected_invoice",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt",
+     "prior_invoices",
+     "expected_tax"
+    ],
+    "inr": 0.09605,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "09AAJFA5561R1ZQ",
+    "invoice_no": "ASW-2230",
+    "po_no": "PO-4441",
+    "taxable_value": 96000.0,
+    "tax": 17280.0,
+    "total": 114180.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 10462,
+   "translate_ms": 2095,
+   "ai_inr": 0.45805,
+   "ai_calls": 3,
+   "ai_by_api": {
+    "investigate": 0.09606,
+    "translate": 0.362
+   },
    "estimated": false,
-   "ms": 2116
+   "ms": 12559
   },
   {
    "file": "10-navrang-bad-gstin.txt",
+   "source": "text",
    "invoice_no": "NL-118",
    "supplier": "Navrang Labels",
-   "language": "en-IN",
+   "language": "gu-IN",
    "tier": "rules",
+   "llm_attempts": 0,
    "confidence": 1.0,
    "total": 10640.0,
    "issues": [
@@ -201,18 +513,52 @@
    ],
    "action": "hold",
    "reason": "exception: vendor query drafted",
-   "vendor_note": "Dear Navrang Labels, invoice NL-118 against PO-4450 is on hold. Please send a corrected invoice or a credit note for: supplier GSTIN check digit does not match.",
-   "ai_inr": 0,
-   "ai_calls": 0,
+   "vendor_note": "પ્રિય Navrang Labels, ખરીદી ઓર્ડર PO-4450 સામેનું ઇન્વોઇસ NL-118 હોલ્ડ પર છે. કૃપા કરીને સુધારેલું ઇન્વોઇસ અથવા ક્રેડિટ નોટ મોકલો: સપ્લાયર GSTIN ચેક ડિજિટ મેળ ખાતું નથી.",
+   "finding": {
+    "summary": "Invoice NL-118 from Navrang Labels lists supplier GSTIN 24AAGFN8844K1Z0, which failed the check digit validation. The invoice should be held until the supplier provides a corrected invoice with a valid GSTIN.",
+    "cause": "supplier GSTIN check digit does not match",
+    "suggested_action": "ask_supplier_for_corrected_invoice",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "validate_gstin"
+    ],
+    "inr": 0.02803,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "24AAGFN8844K1Z0",
+    "invoice_no": "NL-118",
+    "po_no": "PO-4450",
+    "taxable_value": 9500.0,
+    "tax": 1140.0,
+    "total": 10640.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 4967,
+   "translate_ms": 2004,
+   "ai_inr": 0.35403,
+   "ai_calls": 3,
+   "ai_by_api": {
+    "investigate": 0.02803,
+    "translate": 0.326
+   },
    "estimated": false,
-   "ms": 0
+   "ms": 6973
   },
   {
    "file": "11-ganesh-no-po.txt",
+   "source": "text",
    "invoice_no": "SGP/26-27/1219",
    "supplier": "Shree Ganesh Packaging Pvt Ltd",
    "language": "en-IN",
    "tier": "sarvam-105b",
+   "llm_attempts": 1,
    "confidence": 0.86,
    "total": 11328.0,
    "issues": [
@@ -221,10 +567,232 @@
    "action": "human_review",
    "reason": "extraction confidence 86%",
    "vendor_note": null,
-   "ai_inr": 0.00646,
-   "ai_calls": 1,
+   "finding": {
+    "summary": "The invoice SGP/26-27/1219 for SKU-CB12 lists quantity 400 and rate 24.0 and is missing a PO number. PO-4411 from the same supplier contains the same SKU, quantity and rate.",
+    "cause": "PO number missing on invoice",
+    "suggested_action": "link_to_po",
+    "suggested_po": "PO-4411",
+    "ungrounded_figures": [],
+    "tools_used": [
+     "open_pos_for_supplier"
+    ],
+    "inr": 0.04719,
+    "estimated": false,
+    "verified": "matches PO-4411 cleanly"
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 1544,
+   "fields": {
+    "supplier_gstin": "27AAKCS4821M1ZW",
+    "invoice_no": "SGP/26-27/1219",
+    "po_no": null,
+    "taxable_value": 9600.0,
+    "tax": 1728.0,
+    "total": 11328.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 6115,
+   "translate_ms": 0,
+   "ai_inr": 0.05356,
+   "ai_calls": 3,
+   "ai_by_api": {
+    "extract": 0.00637,
+    "investigate": 0.04719
+   },
    "estimated": false,
-   "ms": 1622
+   "ms": 7660
+  },
+  {
+   "file": "12-kaveri-tamil-over-po.txt",
+   "source": "text",
+   "invoice_no": "KST-0957",
+   "supplier": "Kaveri Spice Traders",
+   "language": "ta-IN",
+   "tier": "sarvam-105b",
+   "llm_attempts": 1,
+   "confidence": 1.0,
+   "total": 34650.0,
+   "issues": [
+    "SKU-COR1 billed quantity 220 exceeds ordered quantity 200",
+    "SKU-COR1 billed quantity 220, received quantity 200"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "அன்புள்ள Kaveri Spice Traders, கொள்முதல் ஆணை PO-4422க்கு எதிராக உள்ள விலைப்பட்டியல் KST-0957 நிறுத்தி வைக்கப்பட்டுள்ளது. தயவுசெய்து திருத்தப்பட்ட விலைப்பட்டியல் அல்லது கடன் குறிப்பை அனுப்பவும்: SKU-COR1 பில் செய்யப்பட்ட அளவு 220 ஆர்டர் செய்யப்பட்ட அளவை விட அதிகமாக உள்ளது 200; SKU-COR1 பில் செய்யப்பட்ட அளவு 220, பெறப்பட்ட அளவு 200.",
+   "finding": {
+    "summary": "Invoice KST-0957 for SKU-COR1 bills a quantity of 220 units at rate 150, whereas PO-4422 and the goods receipt both record an ordered and received quantity of 200 units.",
+    "cause": "Supplier overbilled 20 units against the PO and goods receipt",
+    "suggested_action": "ask_supplier_for_credit_note",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt"
+    ],
+    "inr": 0.04605,
+    "estimated": false
+   },
+   "doc_pages": 0,
+   "budget_skipped": [],
+   "doc_ms": 0,
+   "read_ms": 1521,
+   "fields": {
+    "supplier_gstin": "33AAPFK7310Q1ZU",
+    "invoice_no": "KST-0957",
+    "po_no": "PO-4422",
+    "taxable_value": 33000.0,
+    "tax": 1650.0,
+    "total": 34650.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 5589,
+   "translate_ms": 2163,
+   "ai_inr": 0.52033,
+   "ai_calls": 4,
+   "ai_by_api": {
+    "extract": 0.00628,
+    "investigate": 0.04605,
+    "translate": 0.468
+   },
+   "estimated": false,
+   "ms": 9274
+  },
+  {
+   "file": "13-ganesh-scanned.pdf",
+   "source": "scan",
+   "invoice_no": "SGP/26-27/1236",
+   "supplier": "Shree Ganesh Packaging Pvt Ltd",
+   "language": "en-IN",
+   "tier": "rules",
+   "llm_attempts": 0,
+   "confidence": 1.0,
+   "total": 30326.0,
+   "issues": [],
+   "action": "auto_approve",
+   "reason": "clean three-way match",
+   "vendor_note": null,
+   "finding": null,
+   "doc_pages": 1,
+   "budget_skipped": [],
+   "doc_ms": 5693,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "27AAKCS4821M1ZW",
+    "invoice_no": "SGP/26-27/1236",
+    "po_no": "PO-4412",
+    "taxable_value": 25700.0,
+    "tax": 4626.0,
+    "total": 30326.0,
+    "n_items": 2
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
+   "ai_inr": 0.5,
+   "ai_calls": 1,
+   "ai_by_api": {
+    "doc-parse": 0.5
+   },
+   "estimated": false,
+   "ms": 5695
+  },
+  {
+   "file": "14-agarwal-hindi-photo.jpg",
+   "source": "scan",
+   "invoice_no": "ASW-2244",
+   "supplier": "अग्रवाल स्टील वर्क्स",
+   "language": "hi-IN",
+   "tier": "template",
+   "llm_attempts": 0,
+   "confidence": 1.0,
+   "total": 100300.0,
+   "issues": [],
+   "action": "auto_approve",
+   "reason": "clean three-way match",
+   "vendor_note": null,
+   "finding": null,
+   "doc_pages": 1,
+   "budget_skipped": [],
+   "doc_ms": 5224,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "09AAJFA5561R1ZQ",
+    "invoice_no": "ASW-2244",
+    "po_no": "PO-4442",
+    "taxable_value": 85000.0,
+    "tax": 15300.0,
+    "total": 100300.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 0,
+   "translate_ms": 0,
+   "ai_inr": 0.5,
+   "ai_calls": 1,
+   "ai_by_api": {
+    "doc-parse": 0.5
+   },
+   "estimated": false,
+   "ms": 5225
+  },
+  {
+   "file": "15-kaveri-tamil-photo.jpg",
+   "source": "scan",
+   "invoice_no": "KST-0962",
+   "supplier": "Kaveri Spice Traders",
+   "language": "ta-IN",
+   "tier": "template",
+   "llm_attempts": 0,
+   "confidence": 1.0,
+   "total": 47775.0,
+   "issues": [
+    "SKU-CUM1 billed at 455.00, purchase order rate 420.00 (+8.3%)"
+   ],
+   "action": "hold",
+   "reason": "exception: vendor query drafted",
+   "vendor_note": "அன்புள்ள Kaveri Spice Traders, கொள்முதல் ஆணை PO-4423க்கு எதிராக உள்ள விலைப்பட்டியல் KST-0962 நிறுத்தி வைக்கப்பட்டுள்ளது. தயவுசெய்து திருத்தப்பட்ட விலைப்பட்டியலை அல்லது வரவு குறிப்பை அனுப்பவும்: SKU-CUM1க்கு கட்டணம் 455.00, கொள்முதல் ஆணை விகிதம் 420.00 (+8.3%).",
+   "finding": {
+    "summary": "Invoice KST-0962 bills SKU-CUM1 at 455.00 for 100 units, whereas purchase order PO-4423 records an agreed rate of 420.00 for the same 100 units.",
+    "cause": "Invoice rate exceeds PO rate",
+    "suggested_action": "ask_supplier_for_corrected_invoice",
+    "suggested_po": null,
+    "ungrounded_figures": [],
+    "tools_used": [
+     "lookup_po",
+     "lookup_goods_receipt"
+    ],
+    "inr": 0.08463,
+    "estimated": false
+   },
+   "doc_pages": 1,
+   "budget_skipped": [],
+   "doc_ms": 5250,
+   "read_ms": 0,
+   "fields": {
+    "supplier_gstin": "33AAPFK7310Q1ZU",
+    "invoice_no": "KST-0962",
+    "po_no": "PO-4423",
+    "taxable_value": 45500.0,
+    "tax": 2275.0,
+    "total": 47775.0,
+    "n_items": 1
+   },
+   "escalated": false,
+   "agent_ms": 9531,
+   "translate_ms": 2036,
+   "ai_inr": 0.94063,
+   "ai_calls": 5,
+   "ai_by_api": {
+    "doc-parse": 0.5,
+    "investigate": 0.08464,
+    "translate": 0.356
+   },
+   "estimated": false,
+   "ms": 16819
   }
  ],
  "roi": {
@@ -242,57 +810,354 @@
    "pages_per_scanned_invoice": 1.5,
    "non_english_exception_share": 0.3
   },
-  "invoices_in_run": 11,
-  "run_exception_share": 0.636,
-  "run_approval_share": 0.091,
-  "measured_llm_inr_per_call": 0.0068,
-  "measured_translate_inr_per_note": 0.388,
+  "invoices_in_run": 15,
+  "run_exception_share": 0.6,
+  "run_approval_share": 0.067,
+  "measured_llm_inr_per_call": 0.0066,
+  "measured_translate_inr_per_note": 0.3728,
+  "measured_investigator_inr_per_exception": 0.065,
+  "run_llm_read_share": 0.267,
   "projected_doc_ai_inr_per_invoice": 0.225,
-  "ai_inr_per_invoice_if_every_invoice_used_llm": 0.2551,
+  "ai_inr_per_invoice_if_every_invoice_used_llm": 0.267,
   "break_even_exception_rate": 1.01,
-  "ai_share_of_price_pct": 4.2,
-  "auto_share": 0.273,
-  "ai_inr_per_invoice": 0.2501,
+  "ai_share_of_price_pct": 4.4,
+  "auto_share": 0.333,
+  "ai_inr_per_invoice": 0.2621,
   "human_inr_per_invoice_with_agent": 8.33,
   "manual_inr_per_invoice": 45.45,
-  "cost_with_agent_inr_per_invoice": 8.58,
+  "cost_with_agent_inr_per_invoice": 8.6,
   "monthly_manual_inr": 227273,
-  "monthly_with_agent_inr": 72917,
-  "monthly_saving_inr": 154355,
+  "monthly_with_agent_inr": 72977,
+  "monthly_saving_inr": 154295,
   "hours_freed_per_month": 817
  },
  "calls": [
   {
    "api": "chat",
    "model": "sarvam-105b",
-   "prompt_tokens": 306,
-   "completion_tokens": 292,
-   "cached_tokens": 288,
-   "inr": 0.007552,
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 992,
+   "completion_tokens": 576,
+   "cached_tokens": 960,
+   "inr": 0.01496,
+   "ms": 2148,
    "estimated": false
   },
   {
    "api": "chat",
    "model": "sarvam-105b",
-   "prompt_tokens": 289,
-   "completion_tokens": 252,
-   "cached_tokens": 288,
-   "inr": 0.006382,
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1177,
+   "completion_tokens": 1861,
+   "cached_tokens": 1152,
+   "inr": 0.047063,
+   "ms": 4781,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 972,
+   "completion_tokens": 882,
+   "cached_tokens": 960,
+   "inr": 0.02241,
+   "ms": 3402,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1291,
+   "completion_tokens": 2070,
+   "cached_tokens": 960,
+   "inr": 0.0553,
+   "ms": 5581,
    "estimated": false
   },
   {
    "api": "translate",
-   "chars": 194,
-   "inr": 0.388,
+   "chars": 176,
+   "inr": 0.352,
+   "ms": 2052,
+   "target": "ta-IN",
    "estimated": false
   },
   {
    "api": "chat",
    "model": "sarvam-105b",
-   "prompt_tokens": 271,
-   "completion_tokens": 250,
+   "purpose": "extract",
+   "effort": "none",
+   "prompt_tokens": 286,
+   "completion_tokens": 292,
    "cached_tokens": 256,
-   "inr": 0.006464,
+   "inr": 0.007664,
+   "ms": 1686,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 967,
+   "completion_tokens": 439,
+   "cached_tokens": 960,
+   "inr": 0.011285,
+   "ms": 1932,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1149,
+   "completion_tokens": 802,
+   "cached_tokens": 1120,
+   "inr": 0.02062,
+   "ms": 3044,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1243,
+   "completion_tokens": 1801,
+   "cached_tokens": 1120,
+   "inr": 0.046535,
+   "ms": 6878,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "extract",
+   "effort": "none",
+   "prompt_tokens": 261,
+   "completion_tokens": 245,
+   "cached_tokens": 256,
+   "inr": 0.006239,
+   "ms": 1616,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 990,
+   "completion_tokens": 803,
+   "cached_tokens": 960,
+   "inr": 0.020615,
+   "ms": 3269,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1336,
+   "completion_tokens": 2870,
+   "cached_tokens": 992,
+   "inr": 0.075438,
+   "ms": 7191,
+   "estimated": false
+  },
+  {
+   "api": "translate",
+   "chars": 181,
+   "inr": 0.362,
+   "ms": 2095,
+   "target": "hi-IN",
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 954,
+   "completion_tokens": 183,
+   "cached_tokens": 928,
+   "inr": 0.005067,
+   "ms": 1842,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1018,
+   "completion_tokens": 898,
+   "cached_tokens": 992,
+   "inr": 0.022958,
+   "ms": 3123,
+   "estimated": false
+  },
+  {
+   "api": "translate",
+   "chars": 163,
+   "inr": 0.326,
+   "ms": 2004,
+   "target": "gu-IN",
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "extract",
+   "effort": "none",
+   "prompt_tokens": 243,
+   "completion_tokens": 245,
+   "cached_tokens": 224,
+   "inr": 0.006371,
+   "ms": 1543,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 960,
+   "completion_tokens": 666,
+   "cached_tokens": 928,
+   "inr": 0.017202,
+   "ms": 2918,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1253,
+   "completion_tokens": 1185,
+   "cached_tokens": 1248,
+   "inr": 0.029987,
+   "ms": 3196,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "extract",
+   "effort": "none",
+   "prompt_tokens": 273,
+   "completion_tokens": 242,
+   "cached_tokens": 256,
+   "inr": 0.006284,
+   "ms": 1521,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 991,
+   "completion_tokens": 323,
+   "cached_tokens": 960,
+   "inr": 0.008625,
+   "ms": 1631,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1173,
+   "completion_tokens": 1477,
+   "cached_tokens": 1152,
+   "inr": 0.037423,
+   "ms": 3957,
+   "estimated": false
+  },
+  {
+   "api": "translate",
+   "chars": 234,
+   "inr": 0.468,
+   "ms": 2163,
+   "target": "ta-IN",
+   "estimated": false
+  },
+  {
+   "api": "doc-parse",
+   "pages": 1,
+   "inr": 0.5,
+   "ms": 5693,
+   "job_id": "01a281ed-c995-7a6f-b031-08bebf56c727",
+   "estimated": false
+  },
+  {
+   "api": "doc-parse",
+   "pages": 1,
+   "inr": 0.5,
+   "ms": 5223,
+   "job_id": "01a281ed-dde9-7238-8ecb-db0c2c05bbc4",
+   "estimated": false
+  },
+  {
+   "api": "doc-parse",
+   "pages": 1,
+   "inr": 0.5,
+   "ms": 5249,
+   "job_id": "01a281ed-f331-75e1-8ac4-1cf1e75d0df6",
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 984,
+   "completion_tokens": 512,
+   "cached_tokens": 960,
+   "inr": 0.01328,
+   "ms": 1852,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1103,
+   "completion_tokens": 1025,
+   "cached_tokens": 1088,
+   "inr": 0.026047,
+   "ms": 3076,
+   "estimated": false
+  },
+  {
+   "api": "chat",
+   "model": "sarvam-105b",
+   "purpose": "investigate",
+   "effort": "medium",
+   "prompt_tokens": 1174,
+   "completion_tokens": 1767,
+   "cached_tokens": 1088,
+   "inr": 0.045307,
+   "ms": 4600,
+   "estimated": false
+  },
+  {
+   "api": "translate",
+   "chars": 178,
+   "inr": 0.356,
+   "ms": 2036,
+   "target": "ta-IN",
    "estimated": false
   }
  ]

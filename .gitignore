@@ -3,3 +3,5 @@ out-live/
 __pycache__/
 *.pyc
 .env
+data/month/
+.DS_Store

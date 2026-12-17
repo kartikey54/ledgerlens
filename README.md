@@ -1,111 +1,154 @@
 # LedgerLens
 
-An accounts-payable agent that checks every supplier invoice against the purchase order and the goods receipt, checks the GST, and only spends money on AI when the cheap checks cannot do the job. It shows what each invoice cost to process.
+A Tamil supplier sends a phone photo of an invoice. Cumin is billed at ₹455 a kilo; the purchase order says ₹420. LedgerLens reads the photo with Sarvam Document AI, matches it to the PO and the goods receipt, holds it, lets Sarvam 105B check the records and explain the problem to the approver, and writes to the supplier in Tamil. It takes about 17 seconds and ₹0.94 of AI. A clean invoice from a known supplier costs ₹0.
+
+LedgerLens is an accounts-payable agent for Indian companies. It checks every supplier invoice against the purchase order and the goods receipt, checks the GST, and spends money on AI only where cheaper steps cannot do the job. Every decision carries its rupee cost and a row in a tamper-evident audit log.
 
 Built for FORGE 2027 (Great Lakes Institute of Management, powered by Sarvam AI), Track 5: Cost-aware Back-office AI Agents.
 
-## The story
+![Cost report from the live run](docs/report.png)
 
-A mid-sized Indian company gets thousands of supplier invoices a month. Some are clean PDFs in English. Some are in Hindi. Every supplier lays its invoice out differently. An accounts-payable team keys each one in, matches it to the PO and the warehouse receipt, checks that the GST is right, and chases the supplier when it is not.
+## What it does
 
-Most of that work is checking, not judgement. So LedgerLens does the checking and keeps people for the judgement:
+1. **Reads the invoice with the cheapest step that works.** Known English layouts are parsed by rules for free. A new layout or an Indian language goes to Sarvam 105B once, with structured output (JSON schema). LedgerLens then learns that supplier's labels, so the next invoice from them is free again. Scans and phone photos go through Sarvam Document AI first.
+2. **Checks it.** Three-way match (PO, goods receipt, invoice), GSTIN check digit, CGST+SGST vs IGST by state, totals, duplicates.
+3. **Decides.** Auto-approve, ask a person to approve (above ₹2 lakh), hold with a supplier query, send to human review (unsure read), or reject (duplicate).
+4. **Investigates exceptions.** For a held invoice, Sarvam 105B gets read-only tools (`lookup_po`, `lookup_goods_receipt`, `open_pos_for_supplier`, `validate_gstin`, `expected_tax`, `prior_invoices`) and writes a short explanation for the approver. When the PO number is missing it finds the matching PO, and the rules re-check that match before anyone sees it. It can recommend; it cannot approve or pay.
+5. **Writes to the supplier in their language** with Sarvam Translate. PO numbers, GSTINs, SKUs and amounts are masked before translation and put back after, so they never get transliterated.
+6. **Proves it.** Every decision, tool call and human approval goes on one SHA-256 hash chain. Each run's head hash is anchored in `runs.jsonl`, so edits and deleted rows are both caught.
 
-1. It reads the invoice with the cheapest step that works. Known English layouts are parsed by rules for free. A new layout or another language goes to Sarvam 105B once. LedgerLens then learns that supplier's layout, so the next invoice from them is free again.
-2. It runs a three-way match (PO, goods receipt, invoice), validates the GSTIN check digit, checks CGST+SGST vs IGST by state, checks the totals and catches duplicates.
-3. It decides: auto-approve, ask a human to approve (high value), hold with a vendor query, send to human review (low confidence), or reject (duplicate).
-4. For a held invoice it drafts the vendor query and translates it into the supplier's language with Sarvam Translate.
-5. Every decision goes into a hash-chained audit log, and every AI call is metered in rupees.
+## Results on the live Sarvam API (16 Dec 2026, synthetic data)
+
+**A 500-invoice month** (`data/make_month.py`): 38 suppliers, invoices in English (four layouts), Hindi, Marathi, Tamil, Telugu, Kannada, Bengali and Gujarati, with errors injected at known rates (price drift, short receipt, over-billing, wrong tax type, wrong totals, GSTIN typos, duplicates, missing PO numbers).
+
+| | |
+|---|---|
+| Decisions matching ground truth | 497 of 500 (99.4%) |
+| Exceptions caught (held, review, approval) | 83 of 83 held, 10 of 10 review, 40 of 40 approvals |
+| Extracted fields correct | 3,499 of 3,500 |
+| Invoices that needed an LLM read | 51 of 500. Per block of 50: 42%, 18%, 8%, 10%, 6%, 2%, 6%, 2%, 6%, 2% |
+| Total AI spend | ₹17.67, or ₹0.035 per invoice |
+| Where it went | Translate ₹9.32 (43 notes, 18 reused from cache), investigator ₹7.93 (95 exceptions, about ₹0.08 each), reading ₹0.43 |
+| Latency | rules and templates under 5 ms; LLM read 1.7 s avg, 1.9 s p95; investigator 9 s avg, 14 s p95 |
+| Prompt tokens served from Sarvam's cache | 73% |
+
+![Learning curve from the 500-invoice month](docs/month-report.png)
+
+The 3 misses, and what changed: a Marathi invoice where the model read ₹1,645.50 as 164.55 (sent to human review, which is the safe outcome); an exact re-send of that same invoice, which was then auto-approved because the first copy was still waiting for review; and one English invoice where the model dropped the IGST line (held, also safe). Fixes: an exact copy of any earlier document is now rejected whatever happened to the first copy; the validator now checks the tax arithmetic too; and when the first read fails validation, a second read with reasoning on is merged field by field with the first. A live re-run of the first 80 invoices, which hold all three cases, then scored 80 of 80 decisions and 560 of 560 fields (`docs/month-live/recheck-first-80/`). Model readings vary from run to run, which is why these validators and the retry exist.
+
+**The 15-invoice demo set** (`data/make_data.py`), including a printed PDF scan and two phone photos (Hindi and Tamil):
+
+| | |
+|---|---|
+| Decisions and extracted fields | 15 of 15, 105 of 105 (scans included) |
+| Document AI | 3 pages, ₹0.50 a page, about 5 s each; the Hindi and Tamil photos were then read by learned templates at ₹0 |
+| Sarvam 105B read | ₹0.006 to ₹0.008 per call, about 1.5 s; about 90% of each prompt was a cache hit |
+| Investigator | 8 exceptions, ₹0.52 in all, 1 to 4 tool calls each |
+| Vendor notes | Tamil, Hindi and Gujarati, about ₹0.37 and 2 s each |
+| Total | ₹3.91 for 15 invoices |
+
+Evidence: `docs/live-run/` (report, OCR output, audit log with a logged human approval) and `docs/month-live/`.
+
+## Why Sarvam
+
+- **Indian languages are the job, not an extra.** Suppliers write in Hindi, Tamil, Marathi and more. Sarvam 105B reads them, Document AI reads Indic scans, and Translate writes back in 22 languages.
+- **Rupee pricing that is low enough to meter per invoice.** A read costs under one paisa. Cached prompt tokens cost ₹0.25 per million, and Sarvam served 73% of ours from cache.
+- **Data stays in India.** For a finance team under DPDP, invoices and supplier data going to an Indian provider is a simpler conversation.
+
+| Sarvam capability | Where LedgerLens uses it | Status | Measured |
+|---|---|---|---|
+| Sarvam 105B, structured output | Reads new layouts and Indian-language invoices; reasoning off first, on only when validators fail | Live | ₹0.006 to ₹0.008 and 1.5 s per read |
+| Sarvam 105B, tool calling | Investigates held invoices with 6 read-only tools | Live | about ₹0.08 and 9 s per exception |
+| Document AI (Parse) | Scanned PDFs and phone photos, English, Hindi, Tamil | Live | ₹0.50 a page, about 5 s |
+| Sarvam Translate | Supplier notes in their language, IDs masked, repeat notes cached | Live | about ₹0.37 a new note, ₹0 for a cache hit |
+| Prompt caching | Same session id on every call, fixed system prompts | Live | 73% of prompt tokens cached in the month run |
+| Bulbul (speech) and Saaras (speech to text) | Voice note to the supplier; approve by voice | Planned for the prototype phase | |
+
+## Cost-aware by design
+
+Each invoice gets a rupee budget (₹1.50 by default). A paid step runs only if its expected cost fits: Document AI only for scans, the investigator only for exceptions, translation only for suppliers who do not write in English. If the budget is used up, the agent falls back (an English note instead of a translation) and logs that it did.
+
+The reads are already cheap, so the money is in the exception path: translation and investigation. Two things keep that down. Notes with the same kind of problem share one translation, because the IDs and amounts are masked out (18 of 43 notes in the month cost nothing). And the investigator runs only on the 19% of invoices that are exceptions.
+
+Projected AI cost at a production mix (30% scans at 1.5 pages, 20% exceptions, 30% of those to non-English suppliers): about ₹0.26 per invoice, 4% of our price.
+
+## ROI for a company processing 5,000 invoices a month
+
+These inputs are assumptions, not measurements. They live in one place (`DEFAULT_ROI` in `ledgerlens/pipeline.py`; override with `data/roi.json`).
+
+| Assumption | Value |
+|---|---|
+| Manual handling per invoice | 12 minutes |
+| AP executive, fully loaded | ₹40,000 a month, 176 hours |
+| Invoices held or reviewed | 20% (the month run had 19%) |
+| Human time on a held invoice, with findings and supplier note ready | 10 minutes |
+| High-value approvals | 10%, 2 minutes each |
+| Scanned invoices needing Document AI | 30%, 1.5 pages each |
+| Our price | ₹6 per invoice |
+
+Result: manual ₹45.45 per invoice vs ₹8.60 with LedgerLens (AI ₹0.26 + human time on exceptions ₹8.33), plus our ₹6 fee. The customer saves about ₹1.54 lakh and 817 staff hours a month. The saving stays positive even if every invoice became an exception.
 
 ## Run it
 
 Python 3.9+, standard library only.
 
 ```
-python3 data/make_data.py          # synthetic POs, receipts and 11 invoices (English + Hindi)
-python3 -m ledgerlens              # offline: costs are estimated from published prices
-SARVAM_API_KEY=... python3 -m ledgerlens data out-live   # live calls to Sarvam
-python3 -m unittest discover -s tests -t .
+python3 data/make_data.py            # 15-invoice demo set (text); data/render_scans.py re-renders the scans
+python3 data/make_month.py           # 500-invoice month
+python3 -m ledgerlens                # offline: no API calls, costs estimated
+SARVAM_API_KEY=... python3 -m ledgerlens data out-live            # live Sarvam calls
+SARVAM_API_KEY=... python3 -m ledgerlens data/month out-month
+python3 -m ledgerlens approve out-live ASW-2211 approve "finance controller"
+python3 -m unittest discover -s tests -t .                       # 33 tests
 ```
 
-Output: a decision table in the terminal, `out/report.html` (cost dashboard), `out/report.json`, `out/audit.jsonl`.
+Output: a decision table in the terminal, `report.html` (the dashboard above), `report.json`, `audit.jsonl`, `runs.jsonl` and, for scans, the Document AI text in `ocr/`.
 
-## Measured on 2026-12-16 (live Sarvam API, 11 synthetic invoices)
-
-| | |
-|---|---|
-| Decisions correct vs ground truth (`data/expected.json`) | 11 of 11 in live mode |
-| Invoices that needed an LLM call | 3 of 11 (new layout, Hindi, missing PO) |
-| Sarvam 105B extraction, per call | about 270 to 310 input and 250 to 300 output tokens, ₹0.007 to ₹0.011, 1.4 to 2.7 s |
-| Rules and learned-template reads | ₹0, under 1 ms |
-| Vendor query translated to Hindi | about ₹0.39 and 2 s per note |
-| Total AI cost for the run | ₹0.41 |
-
-The live run's report and hash-chained audit log (including one logged human approval) are in `docs/live-run/`. The unit tests run offline (see Honest notes), so the live 11 of 11 is the result that counts.
-
-### Where the AI money actually goes
-
-Sarvam 105B is cheap: reading every invoice with it would cost about ₹0.01. So the tiers are not mainly about LLM cost. They keep reads instant, keep the agent working if the API is slow or down, and keep most decisions fully deterministic for audit. The real cost drivers are Document AI for scans (₹0.50 a page) and translation (₹0.39 a note), so LedgerLens uses Document AI only when an invoice has no text layer and translates only notes to non-English suppliers on held invoices. Projected AI cost at a production mix (30% scanned at 1.5 pages, 20% held, 30% of those non-English): about ₹0.25 per invoice, 4% of our price.
-
-![Cost report from the live run](docs/report.png)
-
-## ROI for a company processing 5,000 invoices a month
-
-These inputs are assumptions, not measurements. They are in one place (`DEFAULT_ROI` in `ledgerlens/pipeline.py`, override with `data/roi.json`) so a buyer can put in their own numbers.
-
-| Assumption | Value |
-|---|---|
-| Manual handling per invoice | 12 minutes |
-| AP executive, fully loaded | ₹40,000 a month, 176 hours |
-| Invoices held or reviewed | 20% (the demo set is deliberately harder: 64%) |
-| Human time on a held invoice, with findings and vendor note ready | 10 minutes |
-| High-value approvals | 10%, 2 minutes each |
-| Our price | ₹6 per invoice |
-| Scanned invoices needing Document AI | 30%, 1.5 pages each |
-
-Result: manual ₹45.45 per invoice vs ₹8.58 with LedgerLens (projected AI ₹0.25 + human exceptions ₹8.33), plus our ₹6 fee. The customer saves about ₹1.54 lakh and 817 staff hours a month. The saving stays positive even if every invoice became an exception (break-even exception rate 101%).
-
-Human approval: `python3 -m ledgerlens approve out ASW-2211 approve "finance controller"` appends a `human_decision` row to the same audit chain.
+`approve` only acts on an invoice that is waiting for a person (needs approval, held, or in review). It refuses unknown invoices, auto-approved ones and anything already decided.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  A[Invoice: text, PDF or scan] --> B{Tier 1: rules}
+  S[Scan or photo] --> DA[Sarvam Document AI]
+  T[Text or e-invoice] --> B
+  DA --> B{Rules}
   B -- confident --> E
-  B -- not sure --> C{Tier 2: learned supplier template}
+  B -- not sure --> C{Learned supplier template}
   C -- confident --> E
-  C -- not sure --> D[Tier 3: Sarvam 105B JSON extraction]
-  D -- learns layout --> C
-  D --> E[Checks: 3-way match, GSTIN, tax type, totals, duplicates]
+  C -- not sure --> D[Sarvam 105B read, reasoning off]
+  D -- validators fail --> D2[Re-read, reasoning on, merge]
+  D & D2 -- learns labels --> C
+  D & D2 --> E[Checks: 3-way match, GSTIN, tax type, totals, duplicates]
   E --> F{Decide}
-  F -- clean, low value --> G[Auto-approve]
-  F -- clean, high value --> H[Human approval]
-  F -- exception --> I[Hold + vendor query]
-  I --> J[Sarvam Translate to supplier's language]
-  F -- low confidence --> K[Human review]
+  F -- clean --> G[Auto-approve]
+  F -- clean, high value --> H[Person approves]
+  F -- exception or unsure --> I[Sarvam 105B investigator with tools]
+  I --> R[Rules re-check any suggested PO]
+  I --> J[Supplier note, IDs masked, Sarvam Translate]
   F -- duplicate --> L[Reject]
-  E & F --> M[(Hash-chained audit log)]
-  D & J --> N[(Cost meter in INR)]
+  E & F & I & H --> M[(Hash-chained audit log + anchors)]
+  DA & D & I & J --> N[(Rupee meter and per-invoice budget)]
 ```
 
-Files: `ledgerlens/extract.py` (tiers and template learning), `checks.py` (three-way match), `gst.py` (GSTIN check digit, tax rules), `sarvam.py` (client and cost meter), `pipeline.py` (decisions, audit log, ROI), `__main__.py` (CLI and HTML report).
+Files: `ledgerlens/extract.py` (tiers, validators, template learning), `agent.py` (investigator and its tools), `checks.py` and `gst.py` (three-way match, GSTIN, tax rules), `sarvam.py` (client, cost meter, masking, Document AI), `pipeline.py` (decisions, budget, audit log, ROI), `report.py` (dashboard).
 
 ## Honest notes
 
-- All data is synthetic. Company names, GSTINs and amounts are made up (the GSTINs have valid check digits on purpose, except the one that should fail).
-- Invoices in this proof of concept are text, as if already read from the PDF. Scanned PDFs through Sarvam Document AI are the first item in the prototype phase.
-- Offline mode does not call Sarvam. It uses a fixed label dictionary as a stand-in so the demo runs anywhere, and it reports the cost the live call would have had, marked "estimated". The measured numbers above are from live mode.
-- Offline mode reads Hindi and the new layout with a fixed label dictionary written for this demo set, so the offline 11 of 11 in the tests proves the checks and decisions, not extraction. Live mode is the real extraction test.
+- All data is synthetic. Company names, GSTINs and amounts are made up (GSTINs have valid check digits on purpose, except the ones that should fail). The scans are rendered from that data and made to look like phone photos; real scans will be harder.
+- The synthetic invoices share one line-item format, which makes them easier to read than real ones. The month tests layouts, languages, number formats and error handling, not every layout in the wild.
+- Offline mode does not call Sarvam. It uses a fixed label dictionary that covers the synthetic layouts and a scripted stand-in for the investigator, so the offline 100% in the tests proves the checks and decisions, not extraction. The live numbers above are the real test.
+- The investigator is advisory. Its summary is checked for figures that do not appear in the records; one of 95 summaries in the month was flagged this way, and the flag is shown to the approver.
 - Under-billing (billing less than received) is not flagged; it is not a payment risk.
-- Sarvam Translate currently transliterates IDs such as "PO-4441" into Devanagari. The prototype will mask IDs before translation and restore them after.
+- About ₹45 of the ₹100 free Sarvam credits went on building and measuring this. No money was spent.
 
 ## Plan for the prototype phase (5 to 14 Feb 2027)
 
-1. Sarvam Document AI for scanned and photographed invoices (English, Hindi, Tamil), with field-level confidence and the source line for every value.
-2. Approval inbox: a small web page where a finance user approves, edits or rejects, with the audit trail beside each invoice.
-3. Live cost dashboard over a 500-invoice synthetic month, with latency and cost per tier.
-4. Prompt caching of the fixed system prompt (Sarvam bills cached input at ₹0.25 per million tokens vs ₹10).
-5. Tally / Zoho Books export of approved invoices.
+1. Approval inbox: a small web page where a finance user approves, edits or rejects, with the investigator's findings and the audit trail beside each invoice. Hosted demo.
+2. Voice: a Bulbul voice note for suppliers who prefer it, and approve-by-voice in Hindi with Saaras.
+3. Harder scans: multi-page invoices, handwritten totals, and more layouts per language.
+4. Tally / Zoho Books export of approved invoices.
+5. 3 to 5 minute demo video, technical document and business brief.
 
 ## License
 

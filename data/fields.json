@@ -1,0 +1,137 @@
+{
+ "01-ganesh-clean.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1187",
+  "po_no": "PO-4410",
+  "taxable_value": 15650.0,
+  "tax": 2817.0,
+  "total": 18467.0,
+  "n_items": 2
+ },
+ "02-ganesh-price-drift.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1203",
+  "po_no": "PO-4411",
+  "taxable_value": 10560.0,
+  "tax": 1900.8,
+  "total": 12460.8,
+  "n_items": 1
+ },
+ "03-ganesh-duplicate.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1187",
+  "po_no": "PO-4410",
+  "taxable_value": 15650.0,
+  "tax": 2817.0,
+  "total": 18467.0,
+  "n_items": 2
+ },
+ "04-kaveri-igst-clean.txt": {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0931",
+  "po_no": "PO-4420",
+  "taxable_value": 54000.0,
+  "tax": 2700.0,
+  "total": 56700.0,
+  "n_items": 1
+ },
+ "05-kaveri-wrong-tax-type.txt": {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0948",
+  "po_no": "PO-4421",
+  "taxable_value": 52500.0,
+  "tax": 2625.0,
+  "total": 55125.0,
+  "n_items": 1
+ },
+ "06-deccan-new-layout.txt": {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7781",
+  "po_no": "PO-4430",
+  "taxable_value": 36000.0,
+  "tax": 6480.0,
+  "total": 42480.0,
+  "n_items": 2
+ },
+ "07-deccan-short-receipt.txt": {
+  "supplier_gstin": "29AAHCD2093L1Z8",
+  "invoice_no": "DIS/7802",
+  "po_no": "PO-4431",
+  "taxable_value": 20800.0,
+  "tax": 3744.0,
+  "total": 24544.0,
+  "n_items": 1
+ },
+ "08-agarwal-hindi-high-value.txt": {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2211",
+  "po_no": "PO-4440",
+  "taxable_value": 208000.0,
+  "tax": 37440.0,
+  "total": 245440.0,
+  "n_items": 1
+ },
+ "09-agarwal-hindi-total-error.txt": {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2230",
+  "po_no": "PO-4441",
+  "taxable_value": 96000.0,
+  "tax": 17280.0,
+  "total": 114180.0,
+  "n_items": 1
+ },
+ "10-navrang-bad-gstin.txt": {
+  "supplier_gstin": "24AAGFN8844K1Z0",
+  "invoice_no": "NL-118",
+  "po_no": "PO-4450",
+  "taxable_value": 9500.0,
+  "tax": 1140.0,
+  "total": 10640.0,
+  "n_items": 1
+ },
+ "11-ganesh-no-po.txt": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1219",
+  "po_no": null,
+  "taxable_value": 9600.0,
+  "tax": 1728.0,
+  "total": 11328.0,
+  "n_items": 1
+ },
+ "12-kaveri-tamil-over-po.txt": {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0957",
+  "po_no": "PO-4422",
+  "taxable_value": 33000.0,
+  "tax": 1650.0,
+  "total": 34650.0,
+  "n_items": 1
+ },
+ "13-ganesh-scanned.pdf": {
+  "supplier_gstin": "27AAKCS4821M1ZW",
+  "invoice_no": "SGP/26-27/1236",
+  "po_no": "PO-4412",
+  "taxable_value": 25700.0,
+  "tax": 4626.0,
+  "total": 30326.0,
+  "n_items": 2
+ },
+ "14-agarwal-hindi-photo.jpg": {
+  "supplier_gstin": "09AAJFA5561R1ZQ",
+  "invoice_no": "ASW-2244",
+  "po_no": "PO-4442",
+  "taxable_value": 85000.0,
+  "tax": 15300.0,
+  "total": 100300.0,
+  "n_items": 1
+ },
+ "15-kaveri-tamil-photo.jpg": {
+  "supplier_gstin": "33AAPFK7310Q1ZU",
+  "invoice_no": "KST-0962",
+  "po_no": "PO-4423",
+  "taxable_value": 45500.0,
+  "tax": 2275.0,
+  "total": 47775.0,
+  "n_items": 1
+ }
+}

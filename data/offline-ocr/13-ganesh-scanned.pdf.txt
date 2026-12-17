@@ -1,0 +1,14 @@
+TAX INVOICE
+Supplier: Shree Ganesh Packaging Pvt Ltd
+Supplier GSTIN: 27AAKCS4821M1ZW
+Buyer GSTIN: 27AABCE1234F1Z5
+Invoice No: SGP/26-27/1236
+Invoice Date: 2026-11-18
+PO No: PO-4412
+Items:
+SKU-CB16 | Corrugated box 16in | 300 | 31.00
+SKU-SW20 | Stretch wrap 20in | 40 | 410.00
+Taxable Value: 25700.00
+CGST @9%: 2313.00
+SGST @9%: 2313.00
+Total: 30326.00

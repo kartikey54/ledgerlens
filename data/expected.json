@@ -42,5 +42,21 @@
  "11-ganesh-no-po.txt": [
   "human_review",
   "sarvam-105b"
+ ],
+ "12-kaveri-tamil-over-po.txt": [
+  "hold",
+  "sarvam-105b"
+ ],
+ "13-ganesh-scanned.pdf": [
+  "auto_approve",
+  "rules"
+ ],
+ "14-agarwal-hindi-photo.jpg": [
+  "auto_approve",
+  "template"
+ ],
+ "15-kaveri-tamil-photo.jpg": [
+  "hold",
+  "template"
  ]
 }

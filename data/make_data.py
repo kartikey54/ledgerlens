@@ -1,35 +1,42 @@
-"""Generate the synthetic invoice set. All companies and numbers are made up.
+"""Generate the synthetic demo set: 15 invoices (English, Hindi, Tamil; text, scanned PDF
+and phone photos). All companies and numbers are made up.
 
-    python3 data/make_data.py
+    python3 data/make_data.py          # text invoices, master data, ground truth
+    python3 data/render_scans.py       # PDF / photo versions of the scan invoices (needs Chrome)
 """
 import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from ledgerlens.gst import make_gstin  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from synth import LAYOUTS, make_gstin, render  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUYER = make_gstin("27", "AABCE1234F")          # Example Foods Pvt Ltd, Maharashtra
+# key: (name, GSTIN, preferred language for supplier notes)
 SUP = {
-    "A": ("Shree Ganesh Packaging Pvt Ltd", make_gstin("27", "AAKCS4821M")),
-    "B": ("Kaveri Spice Traders", make_gstin("33", "AAPFK7310Q")),
-    "C": ("Deccan Industrial Supplies", make_gstin("29", "AAHCD2093L")),
-    "D": ("अग्रवाल स्टील वर्क्स", make_gstin("09", "AAJFA5561R")),
-    "E": ("Navrang Labels", make_gstin("24", "AAGFN8844K")[:14] + "0"),
+    "A": ("Shree Ganesh Packaging Pvt Ltd", make_gstin("27", "AAKCS4821M"), "en-IN"),
+    "B": ("Kaveri Spice Traders", make_gstin("33", "AAPFK7310Q"), "ta-IN"),
+    "C": ("Deccan Industrial Supplies", make_gstin("29", "AAHCD2093L"), "en-IN"),
+    "D": ("अग्रवाल स्टील वर्क्स", make_gstin("09", "AAJFA5561R"), "hi-IN"),
+    "E": ("Navrang Labels", make_gstin("24", "AAGFN8844K")[:14] + "0", "gu-IN"),
 }
 if SUP["E"][1] == make_gstin("24", "AAGFN8844K"):
-    SUP["E"] = (SUP["E"][0], SUP["E"][1][:14] + "1")   # make sure the check digit is wrong
+    SUP["E"] = (SUP["E"][0], SUP["E"][1][:14] + "1", SUP["E"][2])   # make sure the check digit is wrong
 
 POS = [
     {"po_no": "PO-4410", "s": "A", "gst": 18, "lines": [("SKU-CB10", "Corrugated box 10in", 500, 18.50), ("SKU-TP48", "Packing tape 48mm", 200, 32.00)]},
     {"po_no": "PO-4411", "s": "A", "gst": 18, "lines": [("SKU-CB12", "Corrugated box 12in", 400, 24.00)]},
+    {"po_no": "PO-4412", "s": "A", "gst": 18, "lines": [("SKU-CB16", "Corrugated box 16in", 300, 31.00), ("SKU-SW20", "Stretch wrap 20in", 40, 410.00)]},
     {"po_no": "PO-4420", "s": "B", "gst": 5, "lines": [("SKU-TUR1", "Turmeric powder 1kg", 300, 180.00)]},
     {"po_no": "PO-4421", "s": "B", "gst": 5, "lines": [("SKU-CHL1", "Chilli powder 1kg", 250, 210.00)]},
+    {"po_no": "PO-4422", "s": "B", "gst": 5, "lines": [("SKU-COR1", "Coriander powder 1kg", 200, 150.00)]},
+    {"po_no": "PO-4423", "s": "B", "gst": 5, "lines": [("SKU-CUM1", "Cumin seed 1kg", 100, 420.00)]},
     {"po_no": "PO-4430", "s": "C", "gst": 18, "lines": [("SKU-BRG6", "Bearing 6204", 120, 145.00), ("SKU-BLT8", "V-belt B48", 60, 310.00)]},
     {"po_no": "PO-4431", "s": "C", "gst": 18, "lines": [("SKU-GLV2", "Nitrile gloves box", 80, 260.00)]},
     {"po_no": "PO-4440", "s": "D", "gst": 18, "lines": [("SKU-SS304", "SS304 sheet 2mm", 40, 5200.00)]},
     {"po_no": "PO-4441", "s": "D", "gst": 18, "lines": [("SKU-SSP25", "SS pipe 25mm", 150, 640.00)]},
+    {"po_no": "PO-4442", "s": "D", "gst": 18, "lines": [("SKU-SSF50", "SS flange 50mm", 100, 850.00)]},
     {"po_no": "PO-4450", "s": "E", "gst": 12, "lines": [("SKU-LBL5", "Printed labels roll", 100, 95.00)]},
 ]
 # Goods receipts: what actually arrived at the warehouse.
@@ -43,58 +50,9 @@ def master():
                     "lines": [{"sku": s, "desc": d, "qty": q, "rate": r} for s, d, q, r in p["lines"]]})
         rec = RECEIVED.get(p["po_no"], {})
         grns.append({"po_no": p["po_no"], "lines": [{"sku": s, "qty": rec.get(s, q)} for s, _, q, _ in p["lines"]]})
-    return {"buyer": "Example Foods Pvt Ltd", "buyer_gstin": BUYER, "purchase_orders": pos, "goods_receipts": grns}
-
-
-def money(lines, gst, inter, tax_override=None):
-    taxable = round(sum(q * r for _, _, q, r in lines), 2)
-    tax = round(taxable * gst / 100.0, 2)
-    if tax_override is not None:
-        inter = tax_override
-    if inter:
-        return taxable, 0.0, 0.0, tax, round(taxable + tax, 2)
-    return taxable, round(tax / 2, 2), round(tax / 2, 2), 0.0, round(taxable + tax, 2)
-
-
-def english(s, inv_no, date, po, lines, gst, wrong_tax_type=False, drop_po=False, total_delta=0.0):
-    name, g = SUP[s]
-    inter = g[:2] != BUYER[:2]
-    t, c, sg, i, tot = money(lines, gst, inter, tax_override=(not inter) if wrong_tax_type else None)
-    out = ["TAX INVOICE", "Supplier: " + name, "Supplier GSTIN: " + g, "Buyer GSTIN: " + BUYER,
-           "Invoice No: " + inv_no, "Invoice Date: " + date]
-    if not drop_po:
-        out.append("PO No: " + po)
-    out.append("Items:")
-    out += ["%s | %s | %g | %.2f" % l for l in lines]
-    out.append("Taxable Value: %.2f" % t)
-    if i:
-        out.append("IGST @%d%%: %.2f" % (gst, i))
-    else:
-        out += ["CGST @%g%%: %.2f" % (gst / 2.0, c), "SGST @%g%%: %.2f" % (gst / 2.0, sg)]
-    out.append("Total: %.2f" % (tot + total_delta))
-    return "\n".join(out) + "\n"
-
-
-def messy(s, inv_no, date, po, lines, gst):
-    name, g = SUP[s]
-    t, c, sg, i, tot = money(lines, gst, g[:2] != BUYER[:2])
-    out = ["DECCAN INDUSTRIAL SUPPLIES  |  Peenya Industrial Area", "Vendor: " + name, "GST No.: " + g,
-           "Billed to GST: " + BUYER, "Bill #: " + inv_no, "Dated: " + date, "Your order ref: " + po,
-           "----"]
-    out += ["%s | %s | %g | %.2f" % l for l in lines]
-    out += ["----", "Sub Total: %.2f" % t, "Integrated Tax @%d%%: %.2f" % (gst, i),
-            "Grand Total: Rs. %.2f" % tot, "Thank you for your business"]
-    return "\n".join(out) + "\n"
-
-
-def hindi(s, inv_no, date, po, lines, gst, total_delta=0.0):
-    name, g = SUP[s]
-    t, c, sg, i, tot = money(lines, gst, g[:2] != BUYER[:2])
-    out = ["कर बीजक", "आपूर्तिकर्ता: " + name, "आपूर्तिकर्ता जीएसटीआईएन: " + g, "क्रेता जीएसटीआईएन: " + BUYER,
-           "बीजक संख्या: " + inv_no, "बीजक दिनांक: " + date, "क्रय आदेश संख्या: " + po, "वस्तुएँ:"]
-    out += ["%s | %s | %g | %.2f" % l for l in lines]
-    out += ["कर योग्य मूल्य: %.2f" % t, "आईजीएसटी @%d%%: %.2f" % (gst, i), "कुल राशि: %.2f" % (tot + total_delta)]
-    return "\n".join(out) + "\n"
+    sups = [{"name": n, "gstin": g, "language": lang} for n, g, lang in SUP.values()]
+    return {"buyer": "Example Foods Pvt Ltd", "buyer_gstin": BUYER, "suppliers": sups,
+            "purchase_orders": pos, "goods_receipts": grns}
 
 
 def L(po_no, **qty_or_rate):
@@ -102,18 +60,31 @@ def L(po_no, **qty_or_rate):
     return [(s, d, qty_or_rate.get(s + "_qty", q), qty_or_rate.get(s + "_rate", r)) for s, d, q, r in p["lines"]]
 
 
+def inv(layout, s, inv_no, date, po, lines, gst, **kw):
+    name, g, _ = SUP[s]
+    if layout == "en-b":
+        kw.setdefault("header", "DECCAN INDUSTRIAL SUPPLIES  |  Peenya Industrial Area")
+        kw.setdefault("footer", "Thank you for your business")
+    return render(layout, name, g, BUYER, inv_no, date, po, lines, gst, g[:2] != BUYER[:2], **kw)
+
+
 INVOICES = {
-    "01-ganesh-clean.txt": english("A", "SGP/26-27/1187", "2026-11-04", "PO-4410", L("PO-4410"), 18),
-    "02-ganesh-price-drift.txt": english("A", "SGP/26-27/1203", "2026-11-09", "PO-4411", L("PO-4411", **{"SKU-CB12_rate": 26.40}), 18),
-    "03-ganesh-duplicate.txt": english("A", "SGP/26-27/1187", "2026-11-04", "PO-4410", L("PO-4410"), 18),
-    "04-kaveri-igst-clean.txt": english("B", "KST-0931", "2026-11-05", "PO-4420", L("PO-4420"), 5),
-    "05-kaveri-wrong-tax-type.txt": english("B", "KST-0948", "2026-11-12", "PO-4421", L("PO-4421"), 5, wrong_tax_type=True),
-    "06-deccan-new-layout.txt": messy("C", "DIS/7781", "2026-11-06", "PO-4430", L("PO-4430"), 18),
-    "07-deccan-short-receipt.txt": messy("C", "DIS/7802", "2026-11-14", "PO-4431", L("PO-4431"), 18),
-    "08-agarwal-hindi-high-value.txt": hindi("D", "ASW-2211", "2026-11-07", "PO-4440", L("PO-4440"), 18),
-    "09-agarwal-hindi-total-error.txt": hindi("D", "ASW-2230", "2026-11-15", "PO-4441", L("PO-4441"), 18, total_delta=900.0),
-    "10-navrang-bad-gstin.txt": english("E", "NL-118", "2026-11-08", "PO-4450", L("PO-4450"), 12),
-    "11-ganesh-no-po.txt": english("A", "SGP/26-27/1219", "2026-11-16", "PO-4411", L("PO-4411"), 18, drop_po=True),
+    "01-ganesh-clean.txt": inv("en-std", "A", "SGP/26-27/1187", "2026-11-04", "PO-4410", L("PO-4410"), 18),
+    "02-ganesh-price-drift.txt": inv("en-std", "A", "SGP/26-27/1203", "2026-11-09", "PO-4411", L("PO-4411", **{"SKU-CB12_rate": 26.40}), 18),
+    "03-ganesh-duplicate.txt": inv("en-std", "A", "SGP/26-27/1187", "2026-11-04", "PO-4410", L("PO-4410"), 18),
+    "04-kaveri-igst-clean.txt": inv("en-std", "B", "KST-0931", "2026-11-05", "PO-4420", L("PO-4420"), 5),
+    "05-kaveri-wrong-tax-type.txt": inv("en-std", "B", "KST-0948", "2026-11-12", "PO-4421", L("PO-4421"), 5, wrong_tax_type=True),
+    "06-deccan-new-layout.txt": inv("en-b", "C", "DIS/7781", "2026-11-06", "PO-4430", L("PO-4430"), 18, fmt="rs"),
+    "07-deccan-short-receipt.txt": inv("en-b", "C", "DIS/7802", "2026-11-14", "PO-4431", L("PO-4431"), 18, fmt="rs"),
+    "08-agarwal-hindi-high-value.txt": inv("hi", "D", "ASW-2211", "2026-11-07", "PO-4440", L("PO-4440"), 18),
+    "09-agarwal-hindi-total-error.txt": inv("hi", "D", "ASW-2230", "2026-11-15", "PO-4441", L("PO-4441"), 18, total_delta=900.0),
+    "10-navrang-bad-gstin.txt": inv("en-std", "E", "NL-118", "2026-11-08", "PO-4450", L("PO-4450"), 12),
+    "11-ganesh-no-po.txt": inv("en-std", "A", "SGP/26-27/1219", "2026-11-16", "PO-4411", L("PO-4411"), 18, drop_po=True),
+    "12-kaveri-tamil-over-po.txt": inv("ta", "B", "KST-0957", "2026-11-17", "PO-4422", L("PO-4422", **{"SKU-COR1_qty": 220}), 5, fmt="indian"),
+    # scans: the text below is what is printed on the page; the pipeline only sees the PDF / photo
+    "13-ganesh-scanned.pdf": inv("en-std", "A", "SGP/26-27/1236", "2026-11-18", "PO-4412", L("PO-4412"), 18),
+    "14-agarwal-hindi-photo.jpg": inv("hi", "D", "ASW-2244", "2026-11-19", "PO-4442", L("PO-4442"), 18),
+    "15-kaveri-tamil-photo.jpg": inv("ta", "B", "KST-0962", "2026-11-20", "PO-4423", L("PO-4423", **{"SKU-CUM1_rate": 455.00}), 5, fmt="indian"),
 }
 
 EXPECTED = {
@@ -128,15 +99,47 @@ EXPECTED = {
     "09-agarwal-hindi-total-error.txt": ("hold", "template"),
     "10-navrang-bad-gstin.txt": ("hold", "rules"),
     "11-ganesh-no-po.txt": ("human_review", "sarvam-105b"),
+    "12-kaveri-tamil-over-po.txt": ("hold", "sarvam-105b"),
+    "13-ganesh-scanned.pdf": ("auto_approve", "rules"),
+    "14-agarwal-hindi-photo.jpg": ("auto_approve", "template"),
+    "15-kaveri-tamil-photo.jpg": ("hold", "template"),
 }
+SCANS = [n for n in INVOICES if not n.endswith(".txt")]
+
+
+def offline_lexicon():
+    """Every label used by the synthetic layouts, for the offline stand-in only."""
+    fields = {1: "supplier_name", 2: "supplier_gstin", 3: "buyer_gstin", 4: "invoice_no", 5: "invoice_date",
+              6: "po_no", 8: "taxable_value", 9: "cgst", 10: "sgst", 11: "igst", 12: "total"}
+    lex = {}
+    for labels in LAYOUTS.values():
+        for i, f in fields.items():
+            lex[" ".join(labels[i].split()).lower()] = f
+    return lex
+
 
 if __name__ == "__main__":
     d = os.path.join(HERE, "invoices")
-    os.makedirs(d, exist_ok=True)
-    for f in os.listdir(d):
-        os.remove(os.path.join(d, f))
-    for name, text in INVOICES.items():
-        open(os.path.join(d, name), "w", encoding="utf-8").write(text)
+    ocr = os.path.join(HERE, "offline-ocr")
+    for x in (d, ocr):
+        os.makedirs(x, exist_ok=True)
+        for f in os.listdir(x):
+            if f.endswith(".txt"):
+                os.remove(os.path.join(x, f))
+    fields = {}
+    for name, (text, truth) in INVOICES.items():
+        fields[name] = truth
+        if name in SCANS:
+            # what Document AI should read off the page; used only in offline mode
+            open(os.path.join(ocr, name + ".txt"), "w", encoding="utf-8").write(text)
+        else:
+            open(os.path.join(d, name), "w", encoding="utf-8").write(text)
     json.dump(master(), open(os.path.join(HERE, "master.json"), "w"), indent=1, ensure_ascii=False)
     json.dump(EXPECTED, open(os.path.join(HERE, "expected.json"), "w"), indent=1)
-    print("wrote %d invoices" % len(INVOICES))
+    json.dump(fields, open(os.path.join(HERE, "fields.json"), "w"), indent=1, ensure_ascii=False)
+    # the AP mailbox knows which supplier sent each scan
+    inbox = {n: SUP[{"ganesh": "A", "agarwal": "D", "kaveri": "B"}[n.split("-")[1]]][1] for n in SCANS}
+    json.dump(inbox, open(os.path.join(HERE, "inbox.json"), "w"), indent=1)
+    json.dump(offline_lexicon(), open(os.path.join(HERE, "..", "ledgerlens", "offline_lexicon.json"), "w"),
+              indent=0, ensure_ascii=False, sort_keys=True)
+    print("wrote %d invoices (%d scans to render)" % (len(INVOICES), len(SCANS)))

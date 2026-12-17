@@ -28,24 +28,29 @@ DEFAULT_ROI = {
 DOC_AI_INR_PER_PAGE = 0.50                  # Sarvam Document AI Parse API, published rate
 
 
+PENDING = ("needs_approval", "hold", "human_review")
+INVOICE_BUDGET_INR = 1.50                   # most AI money one invoice may use; see README
+
+
 class AuditLog:
     """Append-only JSONL; each row carries the hash of the previous row.
 
-    A new run starts a new log file; resume=True appends to an existing log
-    (for example human decisions after the run). head is the hash of the last row,
-    saved in report.json so a deleted or edited last row is also detected.
+    The log is never truncated: every run appends a run_start row and its rows to the
+    same chain, so the whole history stays verifiable. After a run its head hash is
+    appended to runs.jsonl next to the log (the anchor), so a deleted or edited last
+    row is also detected.
     """
 
-    def __init__(self, path, resume=False):
+    def __init__(self, path):
         self.path = path
         self.prev = "0" * 64
-        if resume and os.path.exists(path):
+        if os.path.exists(path) and os.path.getsize(path):
             ok, bad = verify_chain(path)
             if not ok:
                 raise ValueError("audit chain broken at row %d" % bad)
             self.prev = chain_head(path)
         else:
-            open(path, "w", encoding="utf-8").close()
+            open(path, "a", encoding="utf-8").close()
 
     @property
     def head(self):
@@ -53,7 +58,7 @@ class AuditLog:
 
     def write(self, row):
         row = dict(row, prev=self.prev, ts=round(time.time(), 3))
-        line = json.dumps(row, ensure_ascii=False, sort_keys=True)
+        line = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
         self.prev = hashlib.sha256(line.encode()).hexdigest()
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(line + "\n")
@@ -67,34 +72,79 @@ def chain_head(path):
     return prev
 
 
-def record_human_decision(audit_path, invoice_no, decision, by, note=""):
-    """A person approves or rejects a held / high-value invoice; logged on the same chain."""
-    if decision not in ("approve", "reject"):
-        raise ValueError("decision must be approve or reject")
-    log = AuditLog(audit_path, resume=True)
-    log.write({"event": "human_decision", "invoice_no": invoice_no, "decision": decision,
-               "by": by, "note": note})
-    return log.head
-
-
-def verify_chain(path):
-    prev = "0" * 64
+def verify_chain(path, anchors=None):
+    """Check every row links to the one before. With anchors (runs.jsonl) also check
+    that each anchored head hash is still somewhere in the chain."""
+    prev, seen = "0" * 64, {"0" * 64}
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
             if json.loads(line)["prev"] != prev:
                 return False, n
             prev = hashlib.sha256(line.rstrip("\n").encode()).hexdigest()
+            seen.add(prev)
+    if anchors and os.path.exists(anchors):
+        with open(anchors, encoding="utf-8") as f:
+            heads = [json.loads(line)["head"] for line in f]
+        if any(h not in seen for h in heads):
+            return False, -1
     return True, 0
 
 
+def pending_state(audit_path, invoice_no):
+    """Latest decision for an invoice in the chain, or None if never seen.
+    A human decision after it closes it."""
+    state = None
+    with open(audit_path, encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            if r.get("invoice_no") != invoice_no:
+                continue
+            if r.get("event") == "invoice_decided":
+                state = r.get("action")
+            elif r.get("event") == "human_decision":
+                state = "decided:" + r.get("decision", "")
+    return state
+
+
+def record_human_decision(audit_path, invoice_no, decision, by, note=""):
+    """A person approves or rejects an invoice that is waiting for them; logged on the same chain.
+    Refuses unknown invoices and invoices that are not waiting for a person."""
+    if decision not in ("approve", "reject"):
+        raise ValueError("decision must be approve or reject")
+    if not by or not by.strip():
+        raise ValueError("say who decided")
+    state = pending_state(audit_path, invoice_no)
+    if state is None:
+        raise ValueError("invoice %s is not in the audit log" % invoice_no)
+    if state not in PENDING:
+        raise ValueError("invoice %s is not waiting for a person (state: %s)" % (invoice_no, state))
+    log = AuditLog(audit_path)
+    log.write({"event": "human_decision", "invoice_no": invoice_no, "decision": decision,
+               "from_state": state, "by": by.strip(), "note": note})
+    anchor(audit_path, log.head, "human_decision")
+    return log.head
+
+
+def anchor(audit_path, head, kind, **extra):
+    with open(os.path.join(os.path.dirname(audit_path) or ".", "runs.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps(dict(extra, kind=kind, head=head, ts=round(time.time(), 3))) + "\n")
+
+
+SCRIPTS = [("hi-IN", "\u0900", "\u097F"), ("bn-IN", "\u0980", "\u09FF"), ("gu-IN", "\u0A80", "\u0AFF"),
+           ("ta-IN", "\u0B80", "\u0BFF"), ("te-IN", "\u0C00", "\u0C7F"), ("kn-IN", "\u0C80", "\u0CFF")]
+
+
 def language(text):
-    return "hi-IN" if re.search(r"[\u0900-\u097F]", text) else "en-IN"
+    """Language of a document from its script (Devanagari read as Hindi)."""
+    counts = [(len(re.findall("[%s-%s]" % (a, b), text)), code) for code, a, b in SCRIPTS]
+    n, code = max(counts)
+    return code if n >= 5 else "en-IN"
 
 
 def vendor_note(inv, issues):
-    return ("Dear %s, invoice %s against %s is on hold. Please send a corrected invoice or a "
+    return ("Dear %s, invoice %s against purchase order %s is on hold. Please send a corrected invoice or a "
             "credit note for: %s." % (inv.get("supplier_name") or "Supplier", inv.get("invoice_no"),
-                                       inv.get("po_no"), "; ".join(issues)))
+                                       inv.get("po_no") or "(not quoted)", "; ".join(issues)))
 
 
 def decide(inv, conf, issues):
@@ -104,60 +154,250 @@ def decide(inv, conf, issues):
         return "human_review", "extraction confidence %.0f%%" % (conf * 100)
     if issues:
         return "hold", "exception: vendor query drafted"
-    if inv["total"] > AUTO_APPROVE_LIMIT_INR:
+    if (inv.get("total") or 0) > AUTO_APPROVE_LIMIT_INR:
         return "needs_approval", "clean, but above auto-approve limit"
     return "auto_approve", "clean three-way match"
 
 
-def run(data_dir, out_dir, sarvam):
+SCAN_EXT = (".pdf", ".png", ".jpg", ".jpeg")
+
+
+class Budget:
+    """Rupee ceiling per invoice. A paid step runs only if its expected cost fits."""
+
+    def __init__(self, limit, sarvam):
+        self.limit, self.sarvam, self.n0, self.skipped = limit, sarvam, len(sarvam.calls), []
+
+    @property
+    def spent(self):
+        return sum(c["inr"] for c in self.sarvam.calls[self.n0:])
+
+    def allow(self, step, expected_inr):
+        if self.spent + expected_inr <= self.limit + 1e-9:
+            return True
+        self.skipped.append(step)
+        return False
+
+
+def load_master(data_dir):
+    master = json.load(open(os.path.join(data_dir, "master.json"), encoding="utf-8"))
+    master.setdefault("suppliers", [])
+    return master
+
+
+def run(data_dir, out_dir, sarvam, budget_inr=INVOICE_BUDGET_INR, investigate_exceptions=True,
+        progress=None):
+    from .agent import Records, investigate
+    from .sarvam import PRICES_INR
     os.makedirs(out_dir, exist_ok=True)
-    master = json.load(open(os.path.join(data_dir, "master.json")))
+    master = load_master(data_dir)
     buyer = master["buyer_gstin"]
     pos = {p["po_no"]: p for p in master["purchase_orders"]}
     grns = {g["po_no"]: g for g in master["goods_receipts"]}
+    suppliers = {s["gstin"]: s for s in master["suppliers"]}
+    inbox_path = os.path.join(data_dir, "inbox.json")   # scanned file -> sending supplier, as an AP mailbox knows
+    inbox = json.load(open(inbox_path, encoding="utf-8")) if os.path.exists(inbox_path) else {}
+    records = Records(master, buyer)
     ex = Extractor(sarvam, buyer)
-    log = AuditLog(os.path.join(out_dir, "audit.jsonl"))
-    seen, rows = set(), []
+    audit_path = os.path.join(out_dir, "audit.jsonl")
+    log = AuditLog(audit_path)
+    run_id = time.strftime("%Y%m%dT%H%M%S") + "-" + sarvam.session[:6]
+    log.write({"event": "run_start", "run_id": run_id, "mode": sarvam.mode, "data": os.path.basename(
+        os.path.abspath(data_dir)), "budget_inr_per_invoice": budget_inr})
+    seen, seen_docs, rows = set(), {}, []
     inv_dir = os.path.join(data_dir, "invoices")
-    for name in sorted(os.listdir(inv_dir)):
-        text = open(os.path.join(inv_dir, name), encoding="utf-8").read()
+    names = sorted(n for n in os.listdir(inv_dir) if n.endswith(".txt") or n.lower().endswith(SCAN_EXT))
+    for k, name in enumerate(names):
+        if progress:
+            progress(k, len(names), name)
         n_calls, t0 = len(sarvam.calls), time.time()
-        inv, tier, conf = ex.extract(text)
-        issues, key = all_checks(inv, pos.get(inv.get("po_no")), grns.get(inv.get("po_no")), buyer, seen)
-        action, why = decide(inv, conf, issues)
-        if action in ("auto_approve", "needs_approval"):
-            seen.add(key)  # held invoices may come back corrected under the same number
-        note = None
-        if action == "hold":
-            note = vendor_note(inv, issues)
-            lang = language(text)
-            if lang != "en-IN":
-                note = sarvam.translate(note, target=lang)
+        bud = Budget(budget_inr, sarvam)
+        path = os.path.join(inv_dir, name)
+        row = {"file": name, "source": "text", "invoice_no": None, "supplier": None, "language": "en-IN",
+               "tier": "none", "llm_attempts": 0, "confidence": 0.0, "total": None, "issues": [],
+               "action": "human_review", "reason": "", "vendor_note": None, "finding": None,
+               "doc_pages": 0, "budget_skipped": []}
+        inv, text = {}, ""
+        try:
+            if name.lower().endswith(SCAN_EXT):
+                row["source"] = "scan"
+                sender = suppliers.get(inbox.get(name, ""), {})
+                lang = sender.get("language", "en-IN")
+                row["language"] = lang
+                if bud.allow("document_ai", PRICES_INR["doc-parse"]):
+                    off = os.path.join(data_dir, "offline-ocr", name + ".txt")
+                    text, pages = sarvam.doc_parse(path, lang, offline_text=_read(off)
+                                                   if os.path.exists(off) else "")
+                    row["doc_pages"] = pages
+                    os.makedirs(os.path.join(out_dir, "ocr"), exist_ok=True)
+                    with open(os.path.join(out_dir, "ocr", name + ".md"), "w", encoding="utf-8") as f:
+                        f.write(text)
+            else:
+                text = _read(path)
+                row["language"] = language(text)
+            row["doc_ms"] = int((time.time() - t0) * 1000)
+            t1 = time.time()
+            if text.strip():
+                inv, tier, conf, info = ex.extract(text)
+            else:
+                inv, tier, conf, info = {}, "none", 0.0, {"llm_attempts": []}
+            row["read_ms"] = int((time.time() - t1) * 1000)
+            issues, key = all_checks(inv, pos.get(inv.get("po_no")), grns.get(inv.get("po_no")), buyer, seen)
+            doc_hash = hashlib.sha256(_read(path, binary=True)).hexdigest()
+            if doc_hash in seen_docs and not any(i.startswith("duplicate") for i in issues):
+                # the very same file again, whatever happened to the first copy (it may still be
+                # waiting for a person): never let it through on its own
+                issues.insert(0, "duplicate: same document as %s, received earlier" % seen_docs[doc_hash])
+            seen_docs.setdefault(doc_hash, name)
+            if not text.strip():
+                issues = ["document could not be read"]
+            action, why = decide(inv, conf, issues)
+            if action in ("auto_approve", "needs_approval"):
+                seen.add(key)  # held invoices may come back corrected under the same number
+            sup = suppliers.get(inv.get("supplier_gstin") or "", {})
+            lang = sup.get("language") or row["language"]
+            row["fields"] = key_fields(inv)
+            row.update({"invoice_no": inv.get("invoice_no"), "supplier": inv.get("supplier_name"),
+                        "language": lang, "tier": tier, "llm_attempts": len(info["llm_attempts"]),
+                        "escalated": len(info["llm_attempts"]) > 1, "confidence": round(conf, 2),
+                        "total": inv.get("total"), "issues": issues, "action": action, "reason": why})
+            t2 = time.time()
+            if investigate_exceptions and action in ("hold", "human_review") and text.strip():
+                if bud.allow("investigator", 0.15):
+                    row["finding"] = investigate(sarvam, records, inv, issues, audit=log)
+            row["agent_ms"] = int((time.time() - t2) * 1000)
+            t3 = time.time()
+            if action == "hold":
+                note = vendor_note(inv, issues)
+                if lang != "en-IN":
+                    masked_len = len(note)
+                    if bud.allow("translate", masked_len / 1000.0 * PRICES_INR["translate"]):
+                        note = sarvam.translate(note, target=lang,
+                                                keep=(inv.get("supplier_name") or "", inv.get("invoice_no") or ""))
+                row["vendor_note"] = note
+            row["translate_ms"] = int((time.time() - t3) * 1000)
+        except Exception as e:  # one bad invoice or model reply must never stop the batch
+            row.update({"action": "human_review", "reason": "processing error: %s" % type(e).__name__,
+                        "issues": row["issues"] + ["processing error: %s: %s" % (type(e).__name__, str(e)[:160])]})
         calls = sarvam.calls[n_calls:]
-        row = {"file": name, "invoice_no": inv.get("invoice_no"), "supplier": inv.get("supplier_name"),
-               "language": language(text), "tier": tier, "confidence": round(conf, 2),
-               "total": inv.get("total"), "issues": issues, "action": action, "reason": why,
-               "vendor_note": note, "ai_inr": round(sum(c["inr"] for c in calls), 5),
-               "ai_calls": len(calls), "estimated": any(c.get("estimated") for c in calls),
-               "ms": int((time.time() - t0) * 1000)}
+        row.update({"ai_inr": round(sum(c["inr"] for c in calls), 5), "ai_calls": len(calls),
+                    "ai_by_api": _by_api(calls), "estimated": any(c.get("estimated") for c in calls),
+                    "budget_skipped": bud.skipped, "ms": int((time.time() - t0) * 1000)})
         rows.append(row)
-        log.write({"event": "invoice_decided", "doc_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        records.processed.append((inv.get("supplier_gstin"), inv.get("invoice_no"), inv.get("total"), row["action"]))
+        log.write({"event": "invoice_decided", "run_id": run_id,
+                   "doc_sha256": hashlib.sha256(_read(path, binary=True)).hexdigest(),
                    "extracted": inv, **row})
+    log.write({"event": "run_end", "run_id": run_id, "invoices": len(rows),
+               "ai_inr": round(sum(r["ai_inr"] for r in rows), 5)})
+    anchor(audit_path, log.head, "run", run_id=run_id, invoices=len(rows))
     return rows, log.head
 
 
-def accuracy(rows, expected):
-    """Share of decisions (and tiers) that match the ground truth file."""
+def _read(path, binary=False):
+    with open(path, "rb" if binary else "r", **({} if binary else {"encoding": "utf-8"})) as f:
+        return f.read()
+
+
+def _by_api(calls):
+    out = {}
+    for c in calls:
+        k = c["api"] if c["api"] != "chat" else c.get("purpose", "chat")
+        out[k] = round(out.get(k, 0.0) + c["inr"], 5)
+    return out
+
+
+FIELD_KEYS = ("supplier_gstin", "invoice_no", "po_no", "taxable_value", "tax", "total", "n_items")
+
+
+def key_fields(inv):
+    tax = sum((inv.get(k) or 0.0) for k in ("cgst", "sgst", "igst"))
+    return {"supplier_gstin": inv.get("supplier_gstin"), "invoice_no": inv.get("invoice_no"),
+            "po_no": inv.get("po_no"), "taxable_value": inv.get("taxable_value"), "tax": round(tax, 2),
+            "total": inv.get("total"), "n_items": len(inv.get("items") or [])}
+
+
+def _same(a, b):
+    if isinstance(b, (int, float)) and not isinstance(b, bool):
+        return isinstance(a, (int, float)) and abs(a - b) < 0.01
+    return (a or None) == (b or None)
+
+
+def accuracy(rows, expected, fields_truth=None):
+    """Decisions vs ground truth; with fields_truth also field-level extraction accuracy."""
     hit = sum(expected.get(r["file"], [None])[0] == r["action"] for r in rows)
-    return {"decisions_correct": hit, "decisions_total": len(rows),
-            "error_rate": round(1 - hit / float(len(rows)), 3)}
+    out = {"decisions_correct": hit, "decisions_total": len(rows),
+           "error_rate": round(1 - hit / float(len(rows)), 3),
+           "wrong": [{"file": r["file"], "got": r["action"], "want": expected.get(r["file"], [None])[0]}
+                     for r in rows if expected.get(r["file"], [None])[0] != r["action"]]}
+    by_action = {}
+    for r in rows:
+        want = expected.get(r["file"], [None])[0]
+        b = by_action.setdefault(want, [0, 0])
+        b[0] += want == r["action"]
+        b[1] += 1
+    out["by_expected_action"] = {k: {"correct": v[0], "total": v[1]} for k, v in by_action.items()}
+    if fields_truth:
+        tot = ok = 0
+        per_src = {}
+        for r in rows:
+            t = fields_truth.get(r["file"])
+            if not t:
+                continue
+            got = r.get("fields") or {}
+            for k in FIELD_KEYS:
+                good = _same(got.get(k), t.get(k))
+                tot += 1
+                ok += good
+                ps = per_src.setdefault(r["source"], [0, 0])
+                ps[0] += good
+                ps[1] += 1
+        out["fields_correct"], out["fields_total"] = ok, tot
+        out["fields_by_source"] = {k: {"correct": v[0], "total": v[1]} for k, v in per_src.items()}
+    return out
 
 
 def latency_by_tier(rows):
+    """Read latency per extraction tier (Document AI, investigation and translation are
+    reported separately, not counted in the read)."""
     out = {}
     for r in rows:
-        out.setdefault(r["tier"], []).append(r["ms"])
-    return {k: {"n": len(v), "avg_ms": int(sum(v) / len(v)), "max_ms": max(v)} for k, v in out.items()}
+        out.setdefault(r["tier"], []).append(r.get("read_ms", 0))
+    res = {k: {"n": len(v), "avg_ms": int(sum(v) / len(v)), "p95_ms": _p95(v), "max_ms": max(v)}
+           for k, v in out.items()}
+    for step in ("doc_ms", "agent_ms", "translate_ms"):
+        v = [r[step] for r in rows if r.get(step) and (step != "doc_ms" or r.get("source") == "scan")]
+        if v:
+            res["step:" + step[:-3]] = {"n": len(v), "avg_ms": int(sum(v) / len(v)), "p95_ms": _p95(v),
+                                        "max_ms": max(v)}
+    return res
+
+
+def _p95(v):
+    v = sorted(v)
+    return v[min(len(v) - 1, int(round(0.95 * (len(v) - 1))))]
+
+
+def learning_curve(rows, bucket=50):
+    """Per block of invoices in arrival order: share read by the LLM, and AI rupees per
+    invoice for reading. Shows templates taking over as suppliers are learned."""
+    out = []
+    for i in range(0, len(rows), bucket):
+        b = rows[i:i + bucket]
+        read = sum((r.get("ai_by_api") or {}).get(k, 0.0) for r in b for k in ("extract", "extract-retry", "doc-parse"))
+        out.append({"from": i + 1, "to": i + len(b),
+                    "llm_share": round(sum(r["tier"] == "sarvam-105b" for r in b) / float(len(b)), 3),
+                    "read_inr_per_invoice": round(read / len(b), 5),
+                    "all_ai_inr_per_invoice": round(sum(r["ai_inr"] for r in b) / len(b), 5)})
+    return out
+
+
+def cost_by_step(rows):
+    out = {}
+    for r in rows:
+        for k, v in (r.get("ai_by_api") or {}).items():
+            out[k] = round(out.get(k, 0.0) + v, 5)
+    return out
 
 
 def roi(rows, params=None):
@@ -167,17 +407,23 @@ def roi(rows, params=None):
     manual = p["manual_minutes_per_invoice"] * rate
     held = sum(r["action"] in ("hold", "human_review", "reject") for r in rows) / float(n)
     approve = sum(r["action"] == "needs_approval" for r in rows) / float(n)
-    llm_calls = [r for r in rows if r["tier"] == "sarvam-105b"]
-    llm_per_call = (sum(r["ai_inr"] for r in llm_calls) / len(llm_calls)) if llm_calls else 0.0
+    def spend(r, *keys):
+        return sum((r.get("ai_by_api") or {}).get(k, 0.0) for k in keys)
+    llm_rows = [r for r in rows if r["tier"] == "sarvam-105b"]
+    llm_per_call = (sum(spend(r, "extract", "extract-retry") for r in llm_rows) / len(llm_rows)) if llm_rows else 0.0
+    inv_rows = [r for r in rows if r.get("finding")]
+    investigate_per = (sum(spend(r, "investigate") for r in inv_rows) / len(inv_rows)) if inv_rows else 0.0
     notes = [r for r in rows if r.get("vendor_note") and r["language"] != "en-IN"]
-    translate_per_note = (sum(r["ai_inr"] for r in notes) / len(notes)) if notes else 0.0
-    llm_share = len(llm_calls) / float(n)
+    translate_per_note = (sum(spend(r, "translate") for r in notes) / len(notes)) if notes else 0.0
+    llm_share = len(llm_rows) / float(n)
     doc_ai = p["scanned_share"] * p["pages_per_scanned_invoice"] * DOC_AI_INR_PER_PAGE
     # Projected AI cost per invoice at production mix: LLM reads (run share, falls as layouts
-    # are learned) + Document AI for scans + translated notes on non-English exceptions.
-    ai = (llm_share * llm_per_call + doc_ai
-          + p["exception_rate"] * p["non_english_exception_share"] * translate_per_note)
-    ai_all_llm = llm_per_call + doc_ai + p["exception_rate"] * p["non_english_exception_share"] * translate_per_note
+    # are learned) + Document AI for scans + investigator on exceptions + translated notes
+    # on non-English exceptions (translation cache hits included, as measured).
+    exc = p["exception_rate"] * investigate_per + \
+        p["exception_rate"] * p["non_english_exception_share"] * translate_per_note
+    ai = llm_share * llm_per_call + doc_ai + exc
+    ai_all_llm = llm_per_call + doc_ai + exc
     # The demo set is built to be exception-heavy; ROI uses the assumed real-world rates.
     human = (p["exception_rate"] * p["exception_minutes"] + p["approval_rate"] * p["approval_minutes"]) * rate
     agent = ai + human
@@ -189,6 +435,8 @@ def roi(rows, params=None):
         "run_approval_share": round(approve, 3),
         "measured_llm_inr_per_call": round(llm_per_call, 4),
         "measured_translate_inr_per_note": round(translate_per_note, 4),
+        "measured_investigator_inr_per_exception": round(investigate_per, 4),
+        "run_llm_read_share": round(llm_share, 3),
         "projected_doc_ai_inr_per_invoice": round(doc_ai, 4),
         "ai_inr_per_invoice_if_every_invoice_used_llm": round(ai_all_llm, 4),
         # exception rate at which the customer's saving reaches zero (can exceed 1.0)

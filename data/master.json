@@ -1,6 +1,33 @@
 {
  "buyer": "Example Foods Pvt Ltd",
  "buyer_gstin": "27AABCE1234F1Z5",
+ "suppliers": [
+  {
+   "name": "Shree Ganesh Packaging Pvt Ltd",
+   "gstin": "27AAKCS4821M1ZW",
+   "language": "en-IN"
+  },
+  {
+   "name": "Kaveri Spice Traders",
+   "gstin": "33AAPFK7310Q1ZU",
+   "language": "ta-IN"
+  },
+  {
+   "name": "Deccan Industrial Supplies",
+   "gstin": "29AAHCD2093L1Z8",
+   "language": "en-IN"
+  },
+  {
+   "name": "अग्रवाल स्टील वर्क्स",
+   "gstin": "09AAJFA5561R1ZQ",
+   "language": "hi-IN"
+  },
+  {
+   "name": "Navrang Labels",
+   "gstin": "24AAGFN8844K1Z0",
+   "language": "gu-IN"
+  }
+ ],
  "purchase_orders": [
   {
    "po_no": "PO-4410",
@@ -35,6 +62,25 @@
    ]
   },
   {
+   "po_no": "PO-4412",
+   "supplier_gstin": "27AAKCS4821M1ZW",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-CB16",
+     "desc": "Corrugated box 16in",
+     "qty": 300,
+     "rate": 31.0
+    },
+    {
+     "sku": "SKU-SW20",
+     "desc": "Stretch wrap 20in",
+     "qty": 40,
+     "rate": 410.0
+    }
+   ]
+  },
+  {
    "po_no": "PO-4420",
    "supplier_gstin": "33AAPFK7310Q1ZU",
    "gst_rate_pct": 5,
@@ -57,6 +103,32 @@
      "desc": "Chilli powder 1kg",
      "qty": 250,
      "rate": 210.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4422",
+   "supplier_gstin": "33AAPFK7310Q1ZU",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "SKU-COR1",
+     "desc": "Coriander powder 1kg",
+     "qty": 200,
+     "rate": 150.0
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4423",
+   "supplier_gstin": "33AAPFK7310Q1ZU",
+   "gst_rate_pct": 5,
+   "lines": [
+    {
+     "sku": "SKU-CUM1",
+     "desc": "Cumin seed 1kg",
+     "qty": 100,
+     "rate": 420.0
     }
    ]
   },
@@ -119,6 +191,19 @@
    ]
   },
   {
+   "po_no": "PO-4442",
+   "supplier_gstin": "09AAJFA5561R1ZQ",
+   "gst_rate_pct": 18,
+   "lines": [
+    {
+     "sku": "SKU-SSF50",
+     "desc": "SS flange 50mm",
+     "qty": 100,
+     "rate": 850.0
+    }
+   ]
+  },
+  {
    "po_no": "PO-4450",
    "supplier_gstin": "24AAGFN8844K1Z0",
    "gst_rate_pct": 12,
@@ -156,6 +241,19 @@
    ]
   },
   {
+   "po_no": "PO-4412",
+   "lines": [
+    {
+     "sku": "SKU-CB16",
+     "qty": 300
+    },
+    {
+     "sku": "SKU-SW20",
+     "qty": 40
+    }
+   ]
+  },
+  {
    "po_no": "PO-4420",
    "lines": [
     {
@@ -170,6 +268,24 @@
     {
      "sku": "SKU-CHL1",
      "qty": 250
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4422",
+   "lines": [
+    {
+     "sku": "SKU-COR1",
+     "qty": 200
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4423",
+   "lines": [
+    {
+     "sku": "SKU-CUM1",
+     "qty": 100
     }
    ]
   },
@@ -210,6 +326,15 @@
     {
      "sku": "SKU-SSP25",
      "qty": 150
+    }
+   ]
+  },
+  {
+   "po_no": "PO-4442",
+   "lines": [
+    {
+     "sku": "SKU-SSF50",
+     "qty": 100
     }
    ]
   },
